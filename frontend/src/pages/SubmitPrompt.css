@@ -1,0 +1,331 @@
+.submit-content {
+  --background: var(--pd-bg);
+  overflow-x: hidden;
+}
+
+.submit-container {
+  padding: var(--pd-page-padding) var(--pd-content-padding) 80px;
+}
+
+.submit-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: var(--pd-section-gap);
+}
+
+.submit-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: var(--pd-surface);
+  color: var(--pd-text-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.submit-back:active {
+  background: var(--pd-surface-secondary);
+  transform: scale(0.95);
+}
+
+.submit-back:focus-visible {
+  outline: 2px solid var(--pd-accent);
+  outline-offset: 2px;
+}
+
+.submit-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.submit-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--pd-text-primary);
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.submit-page-subtitle {
+  font-size: 13px;
+  color: var(--pd-text-secondary);
+  margin: 6px 0 0 0;
+  line-height: 1.5;
+}
+
+.submit-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 0 28px;
+}
+
+.submit-hero-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--pd-accent), var(--pd-accent-secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+}
+
+.submit-hero-icon ion-icon {
+  font-size: 26px;
+  color: white;
+}
+
+.submit-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--pd-text-primary);
+  letter-spacing: -0.3px;
+}
+
+.submit-subtitle {
+  font-size: 13px;
+  color: var(--pd-text-muted);
+  margin: 6px 0 0 0;
+  line-height: 1.5;
+}
+
+.submit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pd-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.form-field ion-input,
+.form-field ion-textarea,
+.form-field ion-select {
+  --background: var(--pd-surface);
+  --border-radius: 12px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 48px;
+  --color: var(--pd-text-primary);
+  --placeholder-color: var(--pd-text-muted);
+}
+
+.form-input-error {
+  border: 1px solid var(--pd-danger) !important;
+}
+
+.form-error {
+  font-size: 12px;
+  color: var(--pd-danger);
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.form-field-half {
+  flex: 1;
+}
+
+.submit-btn {
+  --background: var(--pd-accent);
+  --border-radius: 14px;
+  height: 52px;
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 8px;
+  --box-shadow: var(--pd-shadow-accent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.submit-btn:focus-visible {
+  outline: 2px solid var(--pd-accent);
+  outline-offset: 2px;
+}
+
+.submit-note {
+  font-size: 12px;
+  color: var(--pd-text-muted);
+  text-align: center;
+  margin: 0;
+}
+
+.submit-bottom-spacer {
+  height: 20px;
+}
+
+/* ── Image Upload ── */
+.submit-image-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.submit-image-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--pd-surface);
+  border: 2px dashed rgba(99, 102, 241, 0.3);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.submit-image-dropzone:hover,
+.submit-image-dropzone:active {
+  border-color: var(--pd-accent);
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.submit-image-icon {
+  font-size: 28px;
+  color: var(--pd-accent);
+  margin-bottom: 8px;
+}
+
+.submit-image-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pd-text-primary);
+}
+
+.submit-image-subtext {
+  font-size: 11px;
+  color: var(--pd-text-muted);
+  margin-top: 4px;
+}
+
+.submit-image-or {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--pd-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 2px 0;
+}
+
+.submit-image-or::before,
+.submit-image-or::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--pd-border);
+}
+
+.submit-image-or span {
+  padding: 0 8px;
+}
+
+.submit-image-preview-card {
+  position: relative;
+  width: 100%;
+  max-height: 200px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+}
+
+.submit-image-preview {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.submit-image-preview-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 5;
+}
+
+.submit-image-change-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.submit-image-change-btn:active {
+  transform: scale(0.95);
+  background: rgba(59, 130, 246, 0.9);
+}
+
+.submit-image-change-btn ion-icon {
+  font-size: 16px;
+}
+
+.submit-image-remove-btn {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.submit-image-remove-btn:active {
+  transform: scale(0.9);
+  background: rgba(239, 68, 68, 0.9);
+}
+
+.submit-image-remove-btn ion-icon {
+  font-size: 18px;
+}
+

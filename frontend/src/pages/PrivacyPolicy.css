@@ -1,0 +1,124 @@
+.privacy-content {
+  --background: var(--pd-bg);
+  overflow-x: hidden;
+}
+
+.privacy-container {
+  padding: var(--pd-page-padding) 0 80px;
+}
+
+.privacy-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--pd-section-gap);
+  padding: 0 var(--pd-content-padding);
+}
+
+.privacy-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: var(--pd-surface);
+  color: var(--pd-text-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.privacy-back:active {
+  background: var(--pd-surface-secondary);
+  transform: scale(0.95);
+}
+
+.privacy-back:focus-visible {
+  outline: 2px solid var(--pd-accent);
+  outline-offset: 2px;
+}
+
+.privacy-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--pd-text-primary);
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.privacy-header {
+  text-align: center;
+  padding: 0 0 24px;
+}
+
+.privacy-updated {
+  font-size: 13px;
+  color: var(--pd-text-muted);
+  margin: 0;
+}
+
+.privacy-section {
+  margin-bottom: 24px;
+  padding: 0 var(--pd-content-padding);
+}
+
+.privacy-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pd-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0 0 10px 4px;
+}
+
+.privacy-text {
+  font-size: 15px;
+  color: var(--pd-text-primary);
+  line-height: 1.6;
+  margin: 0;
+  background: var(--pd-surface);
+  border-radius: var(--pd-card-radius);
+  padding: 16px;
+  border: 1px solid var(--pd-border);
+}
+
+.privacy-list {
+  list-style: none;
+  margin: 0;
+  padding: 16px;
+  background: var(--pd-surface);
+  border-radius: var(--pd-card-radius);
+  border: 1px solid var(--pd-border);
+}
+
+.privacy-list li {
+  font-size: 15px;
+  color: var(--pd-text-primary);
+  line-height: 1.6;
+  padding: 6px 0;
+  padding-left: 16px;
+  position: relative;
+}
+
+.privacy-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pd-accent);
+}
+
+.privacy-list li strong {
+  color: var(--pd-text-primary);
+}
+
+.privacy-bottom-spacer {
+  height: 20px;
+}

@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Routes;
+
+use App\Controllers\HealthController;
+use App\Controllers\CategoryApiController;
+use App\Controllers\PromptApiController;
+use App\Controllers\ResultApiController;
+use App\Controllers\SubmissionApiController;
+use App\Controllers\ImageToPromptController;
+use App\Controllers\AuthApiController;
+use App\Controllers\UserApiController;
+use App\Middleware\UserAuthMiddleware;
+use Slim\App;
+
+class ApiRoutes
+{
+    public static function register(App $app): void
+    {
+        $app->get('/api/v1/health', [HealthController::class, 'check']);
+
+        // Auth routes
+        $app->post('/api/v1/auth/register', [AuthApiController::class, 'register']);
+        $app->post('/api/v1/auth/login', [AuthApiController::class, 'login']);
+        $app->get('/api/v1/auth/me', [AuthApiController::class, 'me'])->add(new UserAuthMiddleware());
+
+        // User profile and user prompts routes
+        $app->get('/api/v1/user/profile', [UserApiController::class, 'getProfile'])->add(new UserAuthMiddleware());
+        $app->put('/api/v1/user/profile', [UserApiController::class, 'updateProfile'])->add(new UserAuthMiddleware());
+        $app->post('/api/v1/user/profile', [UserApiController::class, 'updateProfile'])->add(new UserAuthMiddleware());
+        $app->get('/api/v1/user/prompts', [UserApiController::class, 'getPrompts'])->add(new UserAuthMiddleware());
+        $app->post('/api/v1/user/prompts', [SubmissionApiController::class, 'store'])->add(new UserAuthMiddleware());
+        $app->put('/api/v1/user/prompts/{id}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
+        $app->post('/api/v1/user/prompts/{id}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
+        $app->delete('/api/v1/user/prompts/{id}', [UserApiController::class, 'deletePrompt'])->add(new UserAuthMiddleware());
+
+        // Categories
+        $app->get('/api/v1/categories', [CategoryApiController::class, 'index']);
+        $app->get('/api/v1/categories/{id}', [CategoryApiController::class, 'show']);
+
+        // Prompts
+        $app->get('/api/v1/prompts', [PromptApiController::class, 'index']);
+        $app->get('/api/v1/prompts/search', [PromptApiController::class, 'search']);
+        $app->get('/api/v1/prompts/{id}', [PromptApiController::class, 'show']);
+        $app->get('/api/v1/trending', [PromptApiController::class, 'trending']);
+        $app->post('/api/v1/prompts/{id}/favourite', [PromptApiController::class, 'favourite']);
+        $app->delete('/api/v1/prompts/{id}/favourite', [PromptApiController::class, 'unfavourite']);
+
+        // Results
+        $app->get('/api/v1/prompts/{id}/results', [ResultApiController::class, 'getByPromptId']);
+        $app->post('/api/v1/results', [ResultApiController::class, 'store']);
+        $app->post('/api/v1/results/{id}/upvote', [ResultApiController::class, 'upvote']);
+        $app->post('/api/v1/results/{id}/report', [ResultApiController::class, 'report']);
+
+        // Submissions
+        $app->post('/api/v1/submissions', [SubmissionApiController::class, 'store'])->add(new UserAuthMiddleware());
+
+        // Image to Prompt
+        $app->post('/api/v1/image-to-prompt', [ImageToPromptController::class, 'generate']);
+    }
+}

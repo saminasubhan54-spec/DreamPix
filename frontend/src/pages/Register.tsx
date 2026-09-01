@@ -1,0 +1,206 @@
+import React, { useState, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  IonPage, IonContent, IonIcon, IonSpinner
+} from '@ionic/react';
+import {
+  arrowBackOutline,
+  personOutline,
+  mailOutline,
+  lockClosedOutline,
+  documentTextOutline,
+  eyeOutline,
+  eyeOffOutline,
+  alertCircleOutline,
+  personAddOutline
+} from 'ionicons/icons';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../i18n/context';
+import Footer from '../components/Footer';
+import './Auth.css';
+
+const Register: React.FC = () => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { register, error, clearError } = useAuth();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [bio, setBio] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+  const bioInputRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    clearError();
+
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      setLocalError(t('auth.fillAllFields'));
+      return;
+    }
+
+    if (password.length < 6) {
+      setLocalError(t('auth.passwordTooShort'));
+      return;
+    }
+
+    setSubmitting(true);
+    const success = await register(name.trim(), email.trim(), password.trim(), bio.trim() || undefined);
+    setSubmitting(false);
+
+    if (success) {
+      navigate('/profile');
+    }
+  };
+
+  return (
+    <IonPage>
+      <IonContent className="ion-padding" fullscreen>
+        <div className="auth-container">
+          <div className="auth-header-bar">
+            <button
+              type="button"
+              className="auth-back-btn"
+              onClick={() => navigate('/profile')}
+              aria-label={t('common.back')}
+            >
+              <IonIcon icon={arrowBackOutline} />
+            </button>
+          </div>
+
+          <div className="auth-hero">
+            <div className="auth-badge-icon">
+              <IonIcon icon={personAddOutline} />
+            </div>
+            <h1 className="auth-hero-title">{t('auth.createAccount')}</h1>
+            <p className="auth-hero-subtitle">{t('auth.createAccountSubtitle')}</p>
+          </div>
+
+          <div className="auth-card">
+            {(localError || error) && (
+              <div className="auth-error-banner">
+                <IonIcon icon={alertCircleOutline} />
+                <span>{localError || error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <div className="auth-field-group">
+                <label className="auth-field-label">{t('auth.fullName')} *</label>
+                <div
+                  className="auth-input-wrapper"
+                  onClick={() => nameInputRef.current?.focus()}
+                >
+                  <IonIcon icon={personOutline} className="auth-input-icon" />
+                  <input
+                    ref={nameInputRef}
+                    type="text"
+                    className="auth-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={t('auth.fullNamePlaceholder')}
+                    required
+                    autoComplete="name"
+                  />
+                </div>
+              </div>
+
+              <div className="auth-field-group">
+                <label className="auth-field-label">{t('auth.email')} *</label>
+                <div
+                  className="auth-input-wrapper"
+                  onClick={() => emailInputRef.current?.focus()}
+                >
+                  <IonIcon icon={mailOutline} className="auth-input-icon" />
+                  <input
+                    ref={emailInputRef}
+                    type="email"
+                    className="auth-input"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t('auth.emailPlaceholder')}
+                    required
+                    autoComplete="email"
+                  />
+                </div>
+              </div>
+
+              <div className="auth-field-group">
+                <label className="auth-field-label">{t('auth.password')} *</label>
+                <div
+                  className="auth-input-wrapper"
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest('.auth-input-toggle')) return;
+                    passwordInputRef.current?.focus();
+                  }}
+                >
+                  <IonIcon icon={lockClosedOutline} className="auth-input-icon" />
+                  <input
+                    ref={passwordInputRef}
+                    type={showPassword ? 'text' : 'password'}
+                    className="auth-input auth-input-has-toggle"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('auth.passwordRegisterPlaceholder')}
+                    required
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    className="auth-input-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    <IonIcon icon={showPassword ? eyeOffOutline : eyeOutline} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="auth-field-group">
+                <label className="auth-field-label">{t('auth.bioOptional')}</label>
+                <div
+                  className="auth-input-wrapper"
+                  onClick={() => bioInputRef.current?.focus()}
+                >
+                  <IonIcon icon={documentTextOutline} className="auth-input-icon" style={{ top: '16px' }} />
+                  <textarea
+                    ref={bioInputRef}
+                    className="auth-textarea"
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder={t('auth.bioPlaceholder')}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="auth-submit-btn"
+                disabled={submitting}
+              >
+                {submitting ? <IonSpinner name="crescent" color="light" /> : t('auth.registerBtn')}
+              </button>
+            </form>
+
+            <div className="auth-footer-link">
+              {t('auth.alreadyHaveAccount')}
+              <Link to="/login">{t('auth.loginBtn')}</Link>
+            </div>
+          </div>
+
+          <Footer />
+        </div>
+      </IonContent>
+    </IonPage>
+  );
+};
+
+export default Register;

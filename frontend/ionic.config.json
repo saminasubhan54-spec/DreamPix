@@ -1,0 +1,6 @@
+{
+  "name": "PromptDeck",
+  "integrations": {},
+  "type": "react",
+  "webDir": "dist"
+}

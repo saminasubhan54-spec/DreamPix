@@ -1,0 +1,126 @@
+.my-prompts-content {
+  --background: var(--pd-bg);
+}
+
+.my-prompts-header {
+  --background: #0f1322 !important;
+  position: relative;
+  z-index: 10;
+}
+
+.my-prompts-toolbar {
+  --min-height: 56px;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --color: #0f1322;
+  background: #0f1322 !important;
+  border-bottom: none !important;
+}
+
+.my-prompts-toolbar ion-label {
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--pd-text-primary);
+}
+
+.my-prompts-container {
+  padding: var(--pd-page-padding) var(--pd-page-padding) 80px;
+}
+
+.my-prompts-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: #94a3b8;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.my-prompts-back-btn:active {
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.my-prompts-back-btn ion-icon {
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.my-prompts-filter {
+  margin-bottom: 16px;
+  border-radius: var(--pd-card-radius);
+  --background: var(--pd-surface);
+  height: 44px;
+  border: 1px solid var(--pd-border);
+}
+
+.my-prompts-filter ion-segment-button {
+  --background-checked: var(--pd-accent);
+  --indicator-color: var(--pd-accent);
+  --color: var(--pd-text-secondary);
+  --color-checked: var(--pd-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.my-prompts-bottom-spacer {
+  height: 20px;
+}
+
+.my-prompts-footer-bar {
+  --background: #0f1322;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+  --min-height: 64px;
+}
+
+.my-prompts-bottom-nav {
+  background: #0f1322;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.bottom-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ion-tab-bar-color);
+  font-size: 10px;
+  font-weight: 500;
+  gap: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.bottom-nav-btn:active {
+  opacity: 0.7;
+}
+
+.bottom-nav-btn ion-icon {
+  font-size: 22px;
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.bottom-nav-btn span {
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}

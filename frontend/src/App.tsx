@@ -1,0 +1,145 @@
+import { useState, useEffect, useCallback } from 'react';
+import { RouterProvider, createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import {
+  IonApp,
+  IonIcon,
+  IonLabel,
+  IonRouterOutlet,
+  IonTabBar,
+  IonTabButton,
+  IonTabs,
+  setupIonicReact
+} from '@ionic/react';
+
+import { home, apps, heart, createOutline, person } from 'ionicons/icons';
+
+import '@ionic/react/css/core.css';
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
+import '@ionic/react/css/padding.css';
+import '@ionic/react/css/float-elements.css';
+import '@ionic/react/css/text-alignment.css';
+import '@ionic/react/css/text-transformation.css';
+import '@ionic/react/css/flex-utils.css';
+import '@ionic/react/css/display.css';
+import '@ionic/react/css/palettes/dark.system.css';
+
+import './theme/variables.css';
+import './theme/global-fixes.css';
+
+import { AuthProvider } from './context/AuthContext';
+import Splash from './pages/Splash';
+import Onboarding from './pages/Onboarding';
+import Home from './pages/Home';
+import Categories from './pages/Categories';
+import CategoryList from './pages/CategoryList';
+import Favourites from './pages/Favourites';
+import Profile from './pages/Profile';
+import EditProfile from './pages/EditProfile';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import PromptDetail from './pages/PromptDetail';
+import Search from './pages/Search';
+import Settings from './pages/Settings';
+import MyPrompts from './pages/MyPrompts';
+import SubmitPrompt from './pages/SubmitPrompt';
+import TrendDrop from './pages/TrendDrop';
+import ImageToPrompt from './pages/ImageToPrompt';
+import About from './pages/About';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
+
+setupIonicReact({
+  animated: false,
+  swipeBackEnabled: false,
+});
+
+import { useNavigate, useLocation } from 'react-router-dom';
+
+import { useTranslation, I18nProvider } from './i18n/context';
+
+const TabLayout: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathname = location.pathname;
+  const { t } = useTranslation();
+
+  return (
+    <div className="ion-tabs-layout">
+      <div className="ion-tabs-outlet-container" id="main-tabs-outlet">
+        <Outlet />
+      </div>
+      <IonTabBar slot="bottom" className="custom-tab-bar">
+        <IonTabButton tab="home" selected={pathname === '/home' || pathname === '/'} onClick={() => navigate('/home')}>
+          <IonIcon icon={home} />
+          <IonLabel>{t('nav.home')}</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="categories" selected={pathname.startsWith('/categories')} onClick={() => navigate('/categories')}>
+          <IonIcon icon={apps} />
+          <IonLabel>{t('nav.explore')}</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="create" selected={pathname === '/submit'} onClick={() => navigate('/submit')}>
+          <IonIcon icon={createOutline} />
+          <IonLabel>{t('nav.create')}</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="favourites" selected={pathname === '/favourites'} onClick={() => navigate('/favourites')}>
+          <IonIcon icon={heart} />
+          <IonLabel>{t('nav.saved')}</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="profile" selected={pathname.startsWith('/profile') || pathname === '/login' || pathname === '/register'} onClick={() => navigate('/profile')}>
+          <IonIcon icon={person} />
+          <IonLabel>{t('nav.profile')}</IonLabel>
+        </IonTabButton>
+      </IonTabBar>
+    </div>
+  );
+};
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <TabLayout />,
+    children: [
+      { path: 'home', element: <Home /> },
+      { path: 'categories', element: <Categories /> },
+      { path: 'category/:id', element: <CategoryList /> },
+      { path: 'prompt/:id', element: <PromptDetail /> },
+      { path: 'search', element: <Search /> },
+      { path: 'submit', element: <SubmitPrompt /> },
+      { path: 'edit-prompt/:id', element: <SubmitPrompt /> },
+      { path: 'favourites', element: <Favourites /> },
+      { path: 'profile', element: <Profile /> },
+      { path: 'edit-profile', element: <EditProfile /> },
+      { path: 'login', element: <Login /> },
+      { path: 'register', element: <Register /> },
+      { path: 'my-prompts', element: <MyPrompts /> },
+      { path: 'trending', element: <TrendDrop /> },
+      { path: 'image-to-prompt', element: <ImageToPrompt /> },
+      { path: 'settings', element: <Settings /> },
+      { path: 'about', element: <About /> },
+      { path: 'privacy', element: <PrivacyPolicy /> },
+      { path: 'terms', element: <TermsOfService /> },
+      { path: '', element: <Navigate to="home" replace /> },
+    ],
+  },
+  { path: '*', element: <Navigate to="/home" replace /> },
+], {
+  future: {
+    v7_relativeSplatPath: true,
+  },
+});
+
+const App: React.FC = () => {
+  return (
+    <IonApp>
+      <I18nProvider>
+        <AuthProvider>
+          <RouterProvider router={router} future={{ v7_startTransition: true }} />
+        </AuthProvider>
+      </I18nProvider>
+    </IonApp>
+  );
+};
+
+export default App;

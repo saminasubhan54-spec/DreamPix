@@ -1,0 +1,396 @@
+.settings-content {
+  --background: var(--pd-bg);
+}
+
+.settings-header {
+  --background: #0a0a0a;
+  --border-color: rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.settings-toolbar {
+  --background: #0a0a0a;
+  --padding-start: 12px;
+  --padding-end: 16px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-back-button ion-back-button {
+  --color: #ffffff;
+  font-size: 24px;
+  min-width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-back-button ion-back-button::part(native) {
+  padding: 0;
+  min-width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
+  flex: 1;
+  letter-spacing: 0.3px;
+}
+
+.settings-container {
+  padding: var(--pd-page-padding) var(--pd-page-padding) 80px;
+  max-width: 600px;
+  margin: 0 auto;
+  background: #0a0a0a;
+}
+
+.settings-section {
+  margin-bottom: 20px;
+}
+
+.settings-section:first-child {
+  margin-top: 12px;
+}
+
+.settings-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin: 0 0 12px 0;
+  padding: 0 2px;
+}
+
+.settings-list {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(102, 126, 234, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-item {
+  --min-height: 56px;
+  --padding-start: 18px;
+  --padding-end: 18px;
+  --background: transparent;
+  --border-color: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.settings-item:hover {
+  --background: rgba(102, 126, 234, 0.08);
+}
+
+.settings-item:last-child {
+  --border-width: 0;
+  border-bottom: none;
+}
+
+.settings-item:active {
+  --background: rgba(102, 126, 234, 0.12);
+}
+
+.settings-item ion-icon {
+  font-size: 24px;
+  color: #667eea;
+  margin-right: 14px;
+  min-width: 28px;
+  flex-shrink: 0;
+}
+
+.settings-item ion-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 0.15px;
+  flex: 1;
+  margin: 0;
+}
+
+.settings-item ion-note {
+  font-size: 13px;
+  color: #999;
+  font-weight: 500;
+  margin-left: auto;
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+.settings-item:has(ion-select) {
+  --padding-end: 14px;
+}
+
+.settings-item ion-select {
+  max-width: 140px;
+  font-size: 14px;
+  --placeholder-color: #888;
+  --color: #999;
+  font-weight: 400;
+  margin-left: auto;
+  --padding-start: 0;
+  --padding-end: 0;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.settings-item ion-select::part(label) {
+  color: #999 !important;
+  font-weight: 400 !important;
+  font-size: 13px !important;
+}
+
+.settings-item ion-select::part(text) {
+  color: #999 !important;
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  text-align: right !important;
+}
+
+.settings-item ion-select::part(native) {
+  color: #999 !important;
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  text-align: right !important;
+  padding-right: 0 !important;
+}
+
+/* Select Popover Styling */
+ion-select-popover {
+  --background: #1a1a1a !important;
+  --text-color: #ffffff !important;
+  --border-radius: 14px !important;
+}
+
+ion-select-popover .popover-content {
+  background: #1a1a1a !important;
+  border-radius: 14px !important;
+  padding: 8px 0 !important;
+}
+
+ion-popover {
+  --background: #1a1a1a !important;
+  --border-radius: 14px !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8) !important;
+}
+
+ion-popover .popover-content {
+  background: #1a1a1a !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(102, 126, 234, 0.2) !important;
+  overflow: hidden !important;
+}
+
+/* Select Option Styling */
+ion-select-option {
+  --color: #ffffff !important;
+  --background: transparent !important;
+  font-size: 14px !important;
+  padding: 14px 20px !important;
+  font-weight: 500 !important;
+  min-height: 44px !important;
+}
+
+ion-select-option:checked {
+  --background: rgba(102, 126, 234, 0.25) !important;
+  --color: #667eea !important;
+  font-weight: 600 !important;
+  border-left: 3px solid #667eea !important;
+  padding-left: 17px !important;
+}
+
+ion-select-option:hover {
+  --background: rgba(102, 126, 234, 0.12) !important;
+}
+
+ion-select-option:active {
+  --background: rgba(102, 126, 234, 0.18) !important;
+}
+
+/* Hide default select icon */
+.settings-item ion-select::part(icon) {
+  display: none !important;
+}
+
+.settings-item ion-toggle {
+  --background: #444;
+  --background-checked: #667eea;
+  --track-background-checked: #667eea;
+  --handle-background-checked: #ffffff;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Right Arrow for Navigation Items */
+/* Removed - using explicit chevron icons instead */
+
+/* Hide arrow for select/toggle items */
+.settings-item ion-select::after,
+.settings-item:has(ion-toggle)::after {
+  display: none !important;
+}
+
+/* Hide default slot content if present */
+.settings-item ion-icon[slot="end"]:not(.settings-chevron):not(.settings-chevron-danger) {
+  display: none !important;
+}
+
+/* Hide any default Ionic indicators */
+ion-item-sliding::part(native),
+ion-item::part(native) {
+  --indicator-color: transparent !important;
+}
+
+/* Remove default Ionic button chevron */
+.settings-item[button]::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Add professional arrow ONLY to select items */
+.settings-item:has(ion-select)::after {
+  display: block !important;
+  content: '›' !important;
+  font-size: 28px !important;
+  color: rgba(255, 255, 255, 0.2) !important;
+  margin-left: 8px !important;
+  margin-right: 4px !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+}
+
+/* Hide chevron for toggle items */
+.settings-item:has(ion-toggle)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Hide default select icon */
+.settings-item ion-select::part(icon) {
+  display: none !important;
+}
+
+.settings-bottom-spacer {
+  height: 20px;
+}
+
+/* Loading Spinner */
+ion-loading {
+  --background: rgba(26, 26, 26, 0.95);
+  --spinner-color: #667eea;
+}
+
+/* Global Alert Styling */
+ion-alert {
+  --backdrop-opacity: 0.7;
+  --background: #1a1a1a;
+  --text-color: #ffffff;
+  --min-width: 280px;
+  --max-width: 320px;
+}
+
+/* Ensure alert header is visible */
+.alert-wrapper .alert-head {
+  padding: 24px 20px 12px 20px !important;
+}
+
+.alert-wrapper .alert-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+}
+
+.alert-wrapper .alert-message {
+  padding: 12px 20px 20px 20px !important;
+  font-size: 14px !important;
+  color: #d0d0d0 !important;
+  line-height: 1.6 !important;
+}
+
+.alert-wrapper {
+  background: #1a1a1a !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+.alert-button-group {
+  padding: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+}
+
+.alert-button {
+  padding: 14px 16px !important;
+  min-height: 44px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  flex: 1 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+.alert-button:last-child {
+  border-right: none !important;
+}
+
+.alert-button[role="cancel"] {
+  color: #667eea !important;
+}
+
+.alert-button[role="destructive"] {
+  color: #ff4757 !important;
+}
+
+.alert-button:active {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Delete Account Alert */
+.delete-account-alert .alert-title {
+  color: #ff4757 !important;
+}
+
+.delete-account-alert .alert-button[role="destructive"] {
+  color: #ff4757 !important;
+  font-weight: 700 !important;
+}
+
+/* Error Alert */
+.error-alert .alert-title {
+  color: #ff4757 !important;
+}
+
+.error-alert .alert-button {
+  color: #667eea !important;
+}

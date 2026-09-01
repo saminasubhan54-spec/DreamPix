@@ -1,0 +1,289 @@
+/*
+ * Auth.css
+ * Styling for Register and Login pages in PromptDeck
+ */
+
+.auth-container {
+  max-width: 440px;
+  margin: 16px auto 40px auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.auth-header-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.auth-back-btn {
+  background: var(--pd-surface, #141929);
+  border: 1px solid var(--pd-border, rgba(148, 163, 184, 0.15));
+  color: var(--pd-text-primary, #f1f5f9);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-back-btn:hover {
+  background: var(--pd-surface-secondary, #1a2035);
+  border-color: var(--pd-accent, #6366f1);
+  color: #ffffff;
+}
+
+.auth-hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-badge-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25));
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: #818cf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  margin: 0 auto 16px auto;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+}
+
+.auth-hero-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--pd-text-primary, #f1f5f9);
+  margin: 0 0 6px 0;
+  letter-spacing: -0.5px;
+}
+
+.auth-hero-subtitle {
+  font-size: 14px;
+  color: var(--pd-text-secondary, #94a3b8);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.auth-card {
+  background: var(--pd-surface, #141929);
+  border: 1px solid var(--pd-border, rgba(148, 163, 184, 0.14));
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.auth-error-banner {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+}
+
+.auth-error-banner ion-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  color: #ef4444;
+}
+
+.auth-field-group {
+  margin-bottom: 18px;
+}
+
+.auth-field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pd-text-secondary, #94a3b8);
+  margin-bottom: 8px;
+}
+
+.auth-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--pd-surface-secondary, #1a2035);
+  border: 1px solid var(--pd-border, rgba(148, 163, 184, 0.18));
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  overflow: hidden;
+  cursor: text;
+}
+
+.auth-input-wrapper:hover {
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+.auth-input-wrapper:focus-within {
+  border-color: var(--pd-accent, #6366f1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+  background: #1e2640;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 14px;
+  color: #64748b;
+  font-size: 19px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.auth-input-wrapper:focus-within .auth-input-icon {
+  color: #818cf8;
+}
+
+.auth-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px 0 44px;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: var(--pd-text-primary, #f1f5f9) !important;
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.auth-input-has-toggle {
+  padding-right: 44px;
+}
+
+.auth-input-toggle {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+  border-radius: 6px;
+}
+
+.auth-input-toggle:hover {
+  color: var(--pd-text-primary, #f1f5f9);
+}
+
+.auth-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px 14px 12px 44px;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: var(--pd-text-primary, #f1f5f9) !important;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  height: 50px;
+  margin-top: 10px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+  transition: all 0.2s ease;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+}
+
+.auth-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.auth-footer-link {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--pd-text-secondary, #94a3b8);
+}
+
+.auth-footer-link a {
+  color: var(--pd-accent, #6366f1);
+  text-decoration: none;
+  font-weight: 700;
+  margin-left: 6px;
+  transition: color 0.15s ease;
+}
+
+.auth-footer-link a:hover {
+  color: #818cf8;
+  text-decoration: underline;
+}
+
+/* Browser Autofill Fix Override */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus,
+.auth-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #1a2035 inset !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  caret-color: #f1f5f9 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* RTL Support */
+[dir="rtl"] .auth-input-icon {
+  left: auto;
+  right: 14px;
+}
+
+[dir="rtl"] .auth-input {
+  padding: 0 44px 0 14px;
+}
+
+[dir="rtl"] .auth-input-has-toggle {
+  padding-left: 44px;
+}
+
+[dir="rtl"] .auth-input-toggle {
+  right: auto;
+  left: 10px;
+}
+
+[dir="rtl"] .auth-textarea {
+  padding: 12px 44px 12px 14px;
+}

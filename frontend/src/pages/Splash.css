@@ -1,0 +1,87 @@
+.splash-content {
+  --background: linear-gradient(180deg, #0a0e1a 0%, #111827 100%);
+}
+
+.splash-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 48px 32px;
+  animation: splash-fade-in 0.6s ease-out;
+}
+
+.splash-fade {
+  animation: splash-fade-out 0.5s ease-in forwards;
+}
+
+.splash-logo {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.splash-icon {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 20px;
+  animation: splash-bounce 0.8s ease-out;
+  filter: drop-shadow(0 8px 32px rgba(99, 102, 241, 0.3));
+}
+
+.splash-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.splash-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: white;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.5px;
+}
+
+.splash-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0;
+  font-weight: 500;
+}
+
+.splash-loader {
+  width: 120px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.splash-loader-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  border-radius: 2px;
+  animation: splash-loading 1.2s ease-in-out forwards;
+}
+
+@keyframes splash-fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splash-fade-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.05); }
+}
+
+@keyframes splash-bounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes splash-loading {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}

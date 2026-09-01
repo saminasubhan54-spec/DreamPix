@@ -1,0 +1,329 @@
+/*
+ * global-fixes.css
+ * Loaded LAST — overrides Ionic's internal layout constraints.
+ * This file must be imported AFTER all @ionic/react/css/* imports.
+ */
+
+html {
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+body {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  max-width: 100% !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#root,
+ion-app {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  max-width: 100% !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  overflow: hidden !important;
+}
+
+ion-tabs,
+.ion-tabs-layout {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+ion-router-outlet,
+#main-tabs-outlet,
+.ion-tabs-outlet-container {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: calc(100% - 56px) !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  contain: none !important;
+  padding-bottom: 0 !important;
+}
+
+.ion-page,
+ion-page {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  transition: none !important;
+  animation: none !important;
+  overflow: visible !important;
+}
+
+.ion-page-hidden,
+ion-page.ion-page-hidden,
+.ion-page-invisible,
+[aria-hidden="true"].ion-page {
+  display: none !important;
+}
+
+ion-content {
+  --background: var(--pd-bg, #0a0e1a) !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+ion-content::part(background) {
+  background: var(--pd-bg, #0a0e1a) !important;
+}
+
+ion-tab-bar,
+.custom-tab-bar {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
+  z-index: 9999 !important;
+  background: var(--ion-tab-bar-background, #0f1322) !important;
+  border-top: 1px solid var(--pd-border, rgba(148, 163, 184, 0.1)) !important;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4) !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+}
+
+ion-header {
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+/* Alert Component Styling */
+ion-alert {
+  --backdrop-opacity: 0.7 !important;
+  --background: #1a1a1a !important;
+  --text-color: #ffffff !important;
+  --min-width: 280px !important;
+  --max-width: 320px !important;
+}
+
+ion-alert .alert-wrapper {
+  background: #1a1a1a !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+  overflow: hidden !important;
+}
+
+ion-alert .alert-head {
+  padding: 24px 20px 12px 20px !important;
+  border-bottom: none !important;
+}
+
+ion-alert .alert-title {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+ion-alert .alert-message {
+  padding: 12px 20px 20px 20px !important;
+  font-size: 14px !important;
+  color: #d0d0d0 !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+}
+
+ion-alert .alert-button-group {
+  padding: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+}
+
+ion-alert .alert-button {
+  padding: 14px 16px !important;
+  min-height: 44px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  flex: 1 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  background: transparent !important;
+}
+
+ion-alert .alert-button:last-child {
+  border-right: none !important;
+}
+
+ion-alert .alert-button[role="cancel"] {
+  color: #667eea !important;
+}
+
+ion-alert .alert-button[role="destructive"] {
+  color: #ff4757 !important;
+}
+
+ion-alert .alert-button:active {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Delete Account Alert Specific */
+.delete-account-alert .alert-title {
+  color: #ff4757 !important;
+}
+
+.delete-account-alert .alert-button[role="destructive"] {
+  color: #ff4757 !important;
+  font-weight: 700 !important;
+}
+
+/* Error Alert Specific */
+.error-alert .alert-title {
+  color: #ff4757 !important;
+}
+
+/* Comprehensive RTL Support */
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] ion-input,
+[dir="rtl"] ion-textarea {
+  text-align: right !important;
+}
+
+[dir="rtl"] .detail-back-btn,
+[dir="rtl"] .my-prompts-back-btn,
+[dir="rtl"] .category-list-back,
+[dir="rtl"] .submit-back,
+[dir="rtl"] .privacy-back,
+[dir="rtl"] .terms-back,
+[dir="rtl"] .about-back,
+[dir="rtl"] .edit-profile-back {
+  transform: scaleX(-1) !important;
+}
+
+[dir="rtl"] .chevron-forward-outline,
+[dir="rtl"] ion-icon[name*="chevron-forward"] {
+  transform: scaleX(-1) !important;
+}
+
+[dir="rtl"] .profile-section-title,
+[dir="rtl"] .settings-section-title {
+  text-align: right;
+  margin-right: 4px;
+  margin-left: 0;
+}
+
+[dir="rtl"] .profile-list-item ion-icon[slot="start"],
+[dir="rtl"] .settings-list-item ion-icon[slot="start"] {
+  margin-left: 14px !important;
+  margin-right: 0 !important;
+}
+
+[dir="rtl"] .home-search-icon {
+  margin-left: 10px !important;
+  margin-right: 0 !important;
+}
+
+[dir="rtl"] .prompt-card-meta ion-icon {
+  margin-left: 6px !important;
+  margin-right: 0 !important;
+}
+
+[dir="rtl"] .prompt-card-trending-badge {
+  left: auto !important;
+  right: 10px !important;
+}
+
+[dir="rtl"] .prompt-card-trending-badge ion-icon {
+  margin-left: 4px !important;
+  margin-right: 0 !important;
+}
+
+[dir="rtl"] .prompt-card-body,
+[dir="rtl"] .prompt-card-title,
+[dir="rtl"] .prompt-card-excerpt,
+[dir="rtl"] .prompt-detail-body,
+[dir="rtl"] .prompt-detail-top-title,
+[dir="rtl"] .prompt-detail-text,
+[dir="rtl"] .category-card-content,
+[dir="rtl"] .categories-header,
+[dir="rtl"] .home-header-left,
+[dir="rtl"] .section-header-left {
+  text-align: right !important;
+}
+
+[dir="rtl"] .prompt-card-badges,
+[dir="rtl"] .prompt-detail-badges,
+[dir="rtl"] .prompt-detail-model-tags {
+  flex-direction: row-reverse !important;
+  justify-content: flex-end !important;
+}
+
+[dir="rtl"] .prompt-detail-section-header {
+  flex-direction: row-reverse !important;
+}
+
+[dir="rtl"] .home-search-arrow {
+  transform: scaleX(-1) !important;
+}
+
+/* Image fallback safety rules */
+.prompt-card-image img,
+.prompt-detail-hero img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Hide broken image elements & alt text overflow when loading or errored */
+img:-moz-broken,
+img:not([src]),
+img[src=""],
+img[src="null"],
+img[src="undefined"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+
