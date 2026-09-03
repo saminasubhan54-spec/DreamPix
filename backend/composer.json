@@ -1,6 +1,6 @@
 {
-    "name": "promptdeck/backend",
-    "description": "PromptDeck Backend API and Admin Panel",
+    "name": "prompteo/backend",
+    "description": "Prompteo Backend API and Admin Panel",
     "type": "project",
     "require": {
         "php": ">=8.2",

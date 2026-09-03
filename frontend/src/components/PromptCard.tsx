@@ -89,12 +89,12 @@ const PromptCard: React.FC<PromptCardProps> = ({
   const renderStatusBadge = () => {
     const status = prompt.status || 'pending';
     if (status === 'approved' || status === 'published') {
-      return <span className="prompt-card-status prompt-card-status--approved">Approved</span>;
+      return <span className="prompt-card-status prompt-card-status--approved">{t('myPrompts.approved')}</span>;
     }
     if (status === 'rejected') {
-      return <span className="prompt-card-status prompt-card-status--rejected">Rejected</span>;
+      return <span className="prompt-card-status prompt-card-status--rejected">{t('myPrompts.rejected')}</span>;
     }
-    return <span className="prompt-card-status prompt-card-status--pending">Pending Approval</span>;
+    return <span className="prompt-card-status prompt-card-status--pending">{t('myPrompts.pending')}</span>;
   };
 
   return (
@@ -143,8 +143,8 @@ const PromptCard: React.FC<PromptCardProps> = ({
                 e.stopPropagation();
                 onEdit(prompt.id);
               }}
-              title="Edit prompt"
-              aria-label="Edit prompt"
+              title={t('common.editPrompt')}
+              aria-label={t('common.editPrompt')}
             >
               <IonIcon icon={createOutline} />
             </button>
@@ -156,8 +156,8 @@ const PromptCard: React.FC<PromptCardProps> = ({
                 e.stopPropagation();
                 onDelete(prompt.id);
               }}
-              title="Delete prompt"
-              aria-label="Delete prompt"
+              title={t('common.deletePrompt')}
+              aria-label={t('common.deletePrompt')}
             >
               <IonIcon icon={trashOutline} />
             </button>
@@ -191,7 +191,7 @@ const PromptCard: React.FC<PromptCardProps> = ({
         )}
         {prompt.status === 'rejected' && prompt.rejection_reason && (
           <p className="prompt-card-rejection-reason" style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '4px' }}>
-            Reason: {prompt.rejection_reason}
+            {t('myPrompts.rejectionReason')}: {prompt.rejection_reason}
           </p>
         )}
         {(prompt.copy_count !== undefined && prompt.copy_count > 0) && (

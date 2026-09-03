@@ -1,20 +1,25 @@
 import { Preferences } from '@capacitor/preferences';
 
 const STORAGE_KEYS = {
-  ONBOARDING_COMPLETED: 'promptdeck_onboarding_completed',
-  SELECTED_TOOL: 'promptdeck_selected_tool',
-  INTERESTS: 'promptdeck_interests',
-  FAVOURITES: 'promptdeck_favourites',
-  LANGUAGE: 'promptdeck_language',
-  RECENT_SEARCHES: 'promptdeck_recent_searches',
-  RECENTLY_VIEWED: 'promptdeck_recently_viewed',
-  USER_PROFILE: 'promptdeck_user_profile',
+  ONBOARDING_COMPLETED: 'prompteo_onboarding_completed',
+  SELECTED_TOOL: 'prompteo_selected_tool',
+  INTERESTS: 'prompteo_interests',
+  FAVOURITES: 'prompteo_favourites',
+  LANGUAGE: 'prompteo_language',
+  RECENT_SEARCHES: 'prompteo_recent_searches',
+  RECENTLY_VIEWED: 'prompteo_recently_viewed',
+  USER_PROFILE: 'prompteo_user_profile',
 } as const;
 
 export const storage = {
   getSync(key: string): string | null {
     try {
-      return localStorage.getItem(key);
+      const val = localStorage.getItem(key);
+      if (val !== null) return val;
+      if (key.startsWith('prompteo_')) {
+        return localStorage.getItem(key.replace('prompteo_', 'promptdeck_'));
+      }
+      return null;
     } catch {
       return null;
     }
@@ -35,7 +40,16 @@ export const storage = {
         this.setSync(key, result.value);
         return result.value;
       }
-      return this.getSync(key);
+      const syncVal = this.getSync(key);
+      if (syncVal !== null) return syncVal;
+      if (key.startsWith('prompteo_')) {
+        const legacyKey = key.replace('prompteo_', 'promptdeck_');
+        const legacyPref = await Preferences.get({ key: legacyKey });
+        if (legacyPref.value !== null) {
+          return legacyPref.value;
+        }
+      }
+      return null;
     } catch {
       return this.getSync(key);
     }
@@ -82,9 +96,9 @@ export const appStorage = {
   getFavouritesSync(): number[] {
     try {
       const raw = storage.getSync(STORAGE_KEYS.FAVOURITES);
-      return raw ? JSON.parse(raw) : [1, 2];
+      return raw ? JSON.parse(raw) : [];
     } catch {
-      return [1, 2];
+      return [];
     }
   },
 
@@ -154,6 +168,10 @@ export const appStorage = {
     await storage.setObject(STORAGE_KEYS.RECENT_SEARCHES, filtered.slice(0, 10));
   },
 
+  async clearRecentSearches(): Promise<void> {
+    await storage.setObject(STORAGE_KEYS.RECENT_SEARCHES, []);
+  },
+
   async getRecentlyViewed(): Promise<number[]> {
     return (await storage.getObject<number[]>(STORAGE_KEYS.RECENTLY_VIEWED)) || [];
   },
@@ -168,8 +186,8 @@ export const appStorage = {
   async getUserProfile(): Promise<{ username: string; email: string; bio: string; avatar: string; promptsCount: number; publishedCount: number }> {
     const profile = await storage.getObject<{ username: string; email: string; bio: string; avatar: string; promptsCount: number; publishedCount: number }>(STORAGE_KEYS.USER_PROFILE);
     return profile || {
-      username: 'PromptDeck User',
-      email: 'user@promptdeck.com',
+      username: 'Prompteo User',
+      email: 'user@prompteo.com',
       bio: 'AI Prompt Enthusiast',
       avatar: 'P',
       promptsCount: 0,

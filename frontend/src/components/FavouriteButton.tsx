@@ -1,6 +1,7 @@
 import React from 'react';
 import { IonIcon } from '@ionic/react';
 import { heart, heartOutline } from 'ionicons/icons';
+import { useTranslation } from '../i18n/context';
 import './FavouriteButton.css';
 
 interface FavouriteButtonProps {
@@ -14,11 +15,13 @@ const FavouriteButton: React.FC<FavouriteButtonProps> = ({
   onClick,
   size = 'medium',
 }) => {
+  const { t } = useTranslation();
+
   return (
     <button
       className={`favourite-button favourite-button--${size} ${isFavourited ? 'favourite-button--active' : ''}`}
       onClick={onClick}
-      aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
+      aria-label={isFavourited ? t('promptDetail.removedFromFavourites') : t('promptDetail.addedToFavourites')}
     >
       <IonIcon icon={isFavourited ? heart : heartOutline} />
     </button>

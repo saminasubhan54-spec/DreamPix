@@ -3,17 +3,17 @@ import { IonPage, IonContent, IonButtons, IonHeader, IonToolbar, IonLabel, IonIc
 import { arrowBackOutline } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 import { promptsApi } from '../api';
-import { MOCK_PROMPTS } from '../api/mockData';
 import { Prompt } from '../types';
 import { useTranslation } from '../i18n/context';
 import PromptCard from '../components/PromptCard';
+import EmptyState from '../components/EmptyState';
 import Footer from '../components/Footer';
 import './TrendDrop.css';
 
 const TrendDrop: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [prompts, setPrompts] = useState<Prompt[]>(MOCK_PROMPTS);
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
 
   useEffect(() => {
     promptsApi.getTrending()
@@ -44,15 +44,19 @@ const TrendDrop: React.FC = () => {
           </div>
 
           <div className="prompt-grid">
-            {prompts.map((prompt) => (
-              <PromptCard
-                key={prompt.id}
-                prompt={prompt}
-                onClick={() => navigate(`/prompt/${prompt.id}`)}
-                variant="trending"
-                showTrendingBadge
-              />
-            ))}
+            {prompts.length > 0 ? (
+              prompts.map((prompt) => (
+                <PromptCard
+                  key={prompt.id}
+                  prompt={prompt}
+                  onClick={() => navigate(`/prompt/${prompt.id}`)}
+                  variant="trending"
+                  showTrendingBadge
+                />
+              ))
+            ) : (
+              <EmptyState type="no-data" />
+            )}
           </div>
 
           <Footer />

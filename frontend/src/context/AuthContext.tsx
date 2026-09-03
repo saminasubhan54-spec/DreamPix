@@ -19,7 +19,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('promptdeck_auth_token') || null;
+    return localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token') || null;
   });
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,14 +27,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const saveToken = (newToken: string | null) => {
     setToken(newToken);
     if (newToken) {
-      localStorage.setItem('promptdeck_auth_token', newToken);
+      localStorage.setItem('prompteo_auth_token', newToken);
     } else {
+      localStorage.removeItem('prompteo_auth_token');
       localStorage.removeItem('promptdeck_auth_token');
     }
   };
 
   const refreshProfile = async () => {
-    const currentToken = localStorage.getItem('promptdeck_auth_token');
+    const currentToken = localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token');
     if (!currentToken) {
       setUser(null);
       setLoading(false);

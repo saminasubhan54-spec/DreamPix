@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.promptdeck.app',
-  appName: 'PromptDeck',
+  appId: 'com.prompteo.app',
+  appName: 'Prompteo: AI Photo Prompts',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

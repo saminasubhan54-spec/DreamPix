@@ -42,6 +42,9 @@ class ResultApiController
     public function store(ServerRequestInterface $request, Response $response, array $args): ResponseInterface
     {
         $data = (array) ($request->getParsedBody() ?? []);
+        if (empty($data) && !empty($_POST)) {
+            $data = $_POST;
+        }
         $uploadedFiles = $request->getUploadedFiles();
 
         $promptId = (int) ($data['prompt_id'] ?? 0);

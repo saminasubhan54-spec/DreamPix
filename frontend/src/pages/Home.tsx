@@ -6,7 +6,6 @@ import {
 import { search, personOutline, arrowForward } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 import { promptsApi, categoriesApi } from '../api';
-import { MOCK_PROMPTS, MOCK_CATEGORIES } from '../api/mockData';
 import { Prompt, Category } from '../types';
 import { useFavourites } from '../hooks/useFavourites';
 import { useTranslation } from '../i18n/context';
@@ -20,10 +19,10 @@ const Home: React.FC = () => {
   const navigate = useNavigate();
   const { toggleFavourite, isFavourited } = useFavourites();
   const { t } = useTranslation();
-  const [trending, setTrending] = useState<Prompt[]>(MOCK_PROMPTS);
-  const [featured, setFeatured] = useState<Prompt[]>(MOCK_PROMPTS.slice(0, 6));
-  const [categories, setCategories] = useState<Category[]>(MOCK_CATEGORIES);
-  const [newPrompts, setNewPrompts] = useState<Prompt[]>(MOCK_PROMPTS.slice(0, 8));
+  const [trending, setTrending] = useState<Prompt[]>([]);
+  const [featured, setFeatured] = useState<Prompt[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [newPrompts, setNewPrompts] = useState<Prompt[]>([]);
 
   const loadData = useCallback(async () => {
     try {
@@ -34,13 +33,11 @@ const Home: React.FC = () => {
       ]);
 
       if (trendingData.status === 'fulfilled' && trendingData.value.length > 0) {
-        const publicTrending = trendingData.value.filter((p) => !p.user_id);
-        setTrending(publicTrending);
+        setTrending(trendingData.value);
       }
       if (promptsData.status === 'fulfilled' && promptsData.value.items.length > 0) {
-        const publicPrompts = promptsData.value.items.filter((p) => !p.user_id);
-        setFeatured(publicPrompts.slice(0, 6));
-        setNewPrompts(publicPrompts.slice(0, 8));
+        setFeatured(promptsData.value.items.slice(0, 6));
+        setNewPrompts(promptsData.value.items.slice(0, 8));
       }
       if (categoriesData.status === 'fulfilled' && categoriesData.value.items.length > 0) {
         setCategories(categoriesData.value.items);
@@ -108,6 +105,7 @@ const Home: React.FC = () => {
           </div>
 
           {/* Trending This Week */}
+          {trending.length > 0 && (
           <div className="home-section">
             <SectionHeader
               title={t('home.trendingThisWeek')}
@@ -131,8 +129,10 @@ const Home: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
 
           {/* Featured Prompts */}
+          {featured.length > 0 && (
           <div className="home-section">
             <SectionHeader title={t('home.featuredPrompts')} subtitle={t('home.featuredSubtitle')} />
             <div className="prompt-grid">
@@ -147,8 +147,10 @@ const Home: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
 
           {/* Popular Categories */}
+          {categories.length > 0 && (
           <div className="home-section">
             <SectionHeader
               title={t('home.categories')}
@@ -166,8 +168,10 @@ const Home: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
 
           {/* New Prompts */}
+          {newPrompts.length > 0 && (
           <div className="home-section">
             <SectionHeader
               title={t('home.newPrompts')}
@@ -187,6 +191,7 @@ const Home: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
 
           <Footer />
           <div className="home-bottom-spacer" />

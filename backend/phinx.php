@@ -20,7 +20,7 @@ return [
         'production' => [
             'adapter' => 'mysql',
             'host' => $_ENV['DB_HOST'] ?? 'localhost',
-            'name' => $_ENV['DB_DATABASE'] ?? 'promptdeck',
+            'name' => $_ENV['DB_DATABASE'] ?? 'prompteo',
             'user' => $_ENV['DB_USERNAME'] ?? 'root',
             'pass' => $_ENV['DB_PASSWORD'] ?? '',
             'port' => (int) ($_ENV['DB_PORT'] ?? 3306),
@@ -29,7 +29,7 @@ return [
         'development' => [
             'adapter' => 'mysql',
             'host' => $_ENV['DB_HOST'] ?? 'localhost',
-            'name' => $_ENV['DB_DATABASE'] ?? 'promptdeck',
+            'name' => $_ENV['DB_DATABASE'] ?? 'prompteo',
             'user' => $_ENV['DB_USERNAME'] ?? 'root',
             'pass' => $_ENV['DB_PASSWORD'] ?? '',
             'port' => (int) ($_ENV['DB_PORT'] ?? 3306),
@@ -38,7 +38,7 @@ return [
         'testing' => [
             'adapter' => 'mysql',
             'host' => $_ENV['DB_HOST'] ?? 'localhost',
-            'name' => $_ENV['DB_DATABASE'] ?? 'promptdeck_test',
+            'name' => $_ENV['DB_DATABASE'] ?? 'prompteo_test',
             'user' => $_ENV['DB_USERNAME'] ?? 'root',
             'pass' => $_ENV['DB_PASSWORD'] ?? '',
             'port' => (int) ($_ENV['DB_PORT'] ?? 3306),

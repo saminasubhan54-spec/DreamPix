@@ -177,6 +177,7 @@
         <div class="container-fluid p-4">
             {include file="partials/flash.tpl"}
             {block name="content"}{/block}
+            {include file="partials/footer.tpl"}
         </div>
     </main>
 

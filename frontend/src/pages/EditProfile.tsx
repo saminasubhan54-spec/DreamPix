@@ -36,7 +36,7 @@ const EditProfile: React.FC = () => {
   const handleSave = async () => {
     setMessage(null);
     if (!username.trim()) {
-      setMessage({ text: 'Username cannot be empty', type: 'error' });
+      setMessage({ text: t('editProfile.usernameRequired'), type: 'error' });
       return;
     }
 
@@ -49,12 +49,12 @@ const EditProfile: React.FC = () => {
     setLoading(false);
 
     if (success) {
-      setMessage({ text: 'Profile updated successfully!', type: 'success' });
+      setMessage({ text: t('editProfile.profileUpdated'), type: 'success' });
       setTimeout(() => {
         navigate('/profile');
       }, 1000);
     } else {
-      setMessage({ text: authError || 'Failed to update profile', type: 'error' });
+      setMessage({ text: authError || t('editProfile.updateFailed'), type: 'error' });
     }
   };
 
@@ -63,7 +63,7 @@ const EditProfile: React.FC = () => {
     if (!file) return;
     const initial = username ? username.charAt(0).toUpperCase() : 'P';
     setAvatar(initial);
-    setMessage({ text: 'Avatar updated successfully!', type: 'success' });
+    setMessage({ text: t('editProfile.avatarUpdated'), type: 'success' });
   };
 
   return (
@@ -86,7 +86,7 @@ const EditProfile: React.FC = () => {
               <div className="profile-avatar">
                 <span className="avatar-text">{avatar}</span>
               </div>
-              <label htmlFor="avatar-input" className="avatar-upload-button">
+              <label htmlFor="avatar-input" className="avatar-upload-button" aria-label={t('editProfile.uploadAvatar')} title={t('editProfile.uploadAvatar')}>
                 <IonIcon icon={cameraOutline} />
               </label>
               <input
@@ -107,32 +107,32 @@ const EditProfile: React.FC = () => {
 
           <IonList className="edit-profile-list">
             <IonItem>
-              <IonLabel position="stacked">Username</IonLabel>
+              <IonLabel position="stacked">{t('editProfile.username')}</IonLabel>
               <IonInput
                 type="text"
                 value={username}
                 onIonChange={(e) => setUsername(e.detail.value || '')}
-                placeholder="Enter your username"
+                placeholder={t('editProfile.usernamePlaceholder')}
               />
             </IonItem>
 
             <IonItem>
-              <IonLabel position="stacked">Email</IonLabel>
+              <IonLabel position="stacked">{t('auth.email')}</IonLabel>
               <IonInput
                 type="email"
                 value={email}
                 onIonChange={(e) => setEmail(e.detail.value || '')}
-                placeholder="Enter your email"
+                placeholder={t('auth.emailPlaceholder')}
               />
             </IonItem>
 
             <IonItem>
-              <IonLabel position="stacked">Bio</IonLabel>
+              <IonLabel position="stacked">{t('editProfile.bio')}</IonLabel>
               <IonInput
                 type="text"
                 value={bio}
                 onIonChange={(e) => setBio(e.detail.value || '')}
-                placeholder="Tell us about yourself"
+                placeholder={t('auth.bioPlaceholder')}
               />
             </IonItem>
           </IonList>

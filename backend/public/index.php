@@ -48,7 +48,7 @@ $app->get('/', function ($request, $response) {
     $body = [
         'success' => true,
         'data' => [
-            'app' => 'PromptDeck',
+            'app' => 'Prompteo',
             'version' => '1.0.0',
         ],
         'message' => null,

@@ -63,7 +63,7 @@ return [
         }
 
         $smarty->assign('app_url', $_ENV['APP_URL'] ?? 'http://localhost:8000');
-        $smarty->assign('app_name', 'PromptDeck Admin');
+        $smarty->assign('app_name', 'Prompteo Admin');
 
         return $smarty;
     },

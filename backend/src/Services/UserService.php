@@ -16,7 +16,7 @@ class UserService
     public function __construct(UserRepository $userRepo)
     {
         $this->userRepo = $userRepo;
-        $this->secretKey = $_ENV['APP_SECRET'] ?? $_ENV['APP_KEY'] ?? 'promptdeck-secret-key-2026';
+        $this->secretKey = $_ENV['APP_SECRET'] ?? $_ENV['APP_KEY'] ?? 'prompteo-secret-key-2026';
     }
 
     public function register(string $name, string $email, string $password, ?string $bio = null): array
@@ -145,7 +145,8 @@ class UserService
             $payload = $userIdStr . ':' . $timeStr;
 
             $expectedHash = hash_hmac('sha256', $payload, $this->secretKey);
-            if (!hash_equals($expectedHash, $hash)) {
+            $legacyHash = hash_hmac('sha256', $payload, 'promptdeck-secret-key-2026');
+            if (!hash_equals($expectedHash, $hash) && !hash_equals($legacyHash, $hash)) {
                 return null;
             }
 

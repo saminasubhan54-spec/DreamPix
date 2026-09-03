@@ -45,7 +45,7 @@ function getNestedValue(obj: Record<string, any>, path: string): string | undefi
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     try {
-      const stored = localStorage.getItem('promptdeck_language');
+      const stored = localStorage.getItem('prompteo_language') || localStorage.getItem('promptdeck_language');
       if (stored) {
         const clean = stored.replace(/^"|"$/g, '').trim();
         if (clean && (clean in translations)) return clean as Language;
@@ -73,7 +73,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setLanguage = useCallback(async (lang: Language) => {
     setLanguageState(lang);
     try {
-      localStorage.setItem('promptdeck_language', lang);
+      localStorage.setItem('prompteo_language', lang);
     } catch {
       // fallback
     }

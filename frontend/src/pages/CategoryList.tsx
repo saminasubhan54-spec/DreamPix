@@ -5,12 +5,12 @@ import {
 } from '@ionic/react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { categoriesApi, promptsApi } from '../api';
-import { MOCK_CATEGORIES, MOCK_PROMPTS } from '../api/mockData';
 import { Category, Prompt } from '../types';
 import { useFavourites } from '../hooks/useFavourites';
 import { useTranslation } from '../i18n/context';
 import { getTranslatedCategory, getTranslatedCategoryDescription } from '../utils/category';
 import PromptCard from '../components/PromptCard';
+import EmptyState from '../components/EmptyState';
 import Footer from '../components/Footer';
 import './CategoryList.css';
 
@@ -33,12 +33,8 @@ const CategoryList: React.FC = () => {
   const { t } = useTranslation();
   const categoryId = parseInt(id || '1', 10);
 
-  const initialCat = MOCK_CATEGORIES.find((c) => c.id === categoryId) || MOCK_CATEGORIES[0];
-  const catPrompts = MOCK_PROMPTS.filter((p) => p.category_id === categoryId);
-  const displayPrompts = catPrompts.length > 0 ? catPrompts : MOCK_PROMPTS;
-
-  const [category, setCategory] = useState<Category>(initialCat);
-  const [prompts, setPrompts] = useState<Prompt[]>(() => sortPrompts(displayPrompts, 'new'));
+  const [category, setCategory] = useState<Category | null>(null);
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [filter, setFilter] = useState<string>('new');
 
   const loadData = useCallback(async () => {
@@ -50,17 +46,12 @@ const CategoryList: React.FC = () => {
 
       if (catData.status === 'fulfilled') setCategory(catData.value);
       if (promptsData.status === 'fulfilled' && promptsData.value.items.length > 0) {
-        const publicItems = promptsData.value.items.filter((p) => !p.user_id);
-        setPrompts(sortPrompts(publicItems, filter));
+        setPrompts(sortPrompts(promptsData.value.items, filter));
       } else {
-        const cPrompts = MOCK_PROMPTS.filter((p) => p.category_id === categoryId);
-        const base = cPrompts.length > 0 ? cPrompts : MOCK_PROMPTS;
-        setPrompts(sortPrompts(base, filter));
+        setPrompts([]);
       }
     } catch {
-      const cPrompts = MOCK_PROMPTS.filter((p) => p.category_id === categoryId);
-      const base = cPrompts.length > 0 ? cPrompts : MOCK_PROMPTS;
-      setPrompts(sortPrompts(base, filter));
+      setPrompts([]);
     }
   }, [categoryId, filter]);
 
@@ -94,11 +85,11 @@ const CategoryList: React.FC = () => {
               </svg>
             </button>
             <div className="category-list-header-text">
-              <h1 className="category-list-title">{getTranslatedCategory(category.slug || category.name, t)}</h1>
-              {category.description && (
+              <h1 className="category-list-title">{category ? getTranslatedCategory(category.slug || category.name, t) : ''}</h1>
+              {category?.description && (
                 <p className="category-list-description">{getTranslatedCategoryDescription(category.description, category.slug || category.name, t)}</p>
               )}
-              {category.prompt_count !== undefined && (
+              {category?.prompt_count !== undefined && (
                 <span className="category-list-count">{category.prompt_count.toLocaleString()} {t('common.prompts')}</span>
               )}
             </div>
@@ -117,15 +108,19 @@ const CategoryList: React.FC = () => {
           </IonSegment>
 
           <div className="prompt-grid">
-            {prompts.map((prompt) => (
-              <PromptCard
-                key={prompt.id}
-                prompt={prompt}
-                isFavourited={isFavourited(prompt.id)}
-                onToggleFavourite={toggleFavourite}
-                onClick={() => navigate(`/prompt/${prompt.id}`)}
-              />
-            ))}
+            {prompts.length > 0 ? (
+              prompts.map((prompt) => (
+                <PromptCard
+                  key={prompt.id}
+                  prompt={prompt}
+                  isFavourited={isFavourited(prompt.id)}
+                  onToggleFavourite={toggleFavourite}
+                  onClick={() => navigate(`/prompt/${prompt.id}`)}
+                />
+              ))
+            ) : (
+              <EmptyState type="no-prompts" />
+            )}
           </div>
 
           <Footer />

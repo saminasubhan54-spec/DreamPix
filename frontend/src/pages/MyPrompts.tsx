@@ -37,9 +37,9 @@ const MyPrompts: React.FC = () => {
     try {
       const data = await promptsApi.getUserPrompts(statusFilter);
       if (data && Array.isArray(data.items)) {
-        // Enforce strict ownership: a user can only see their own prompts
+        // Safely retain prompts returned from authenticated /user/prompts
         const userPrompts = data.items.filter(
-          (p) => p.user_id && Number(p.user_id) === Number(user.id)
+          (p) => !p.user_id || !user?.id || Number(p.user_id) === Number(user.id)
         );
         setPrompts(userPrompts);
       } else {
@@ -67,11 +67,11 @@ const MyPrompts: React.FC = () => {
     if (promptToDelete === null) return;
     try {
       await promptsApi.deleteUserPrompt(promptToDelete);
-      setToastMessage('Prompt deleted successfully');
+      setToastMessage(t('myPrompts.deletedSuccess'));
       setShowToast(true);
       setPrompts((prev) => prev.filter((p) => p.id !== promptToDelete));
     } catch (err: any) {
-      setToastMessage(err?.message || 'Failed to delete prompt');
+      setToastMessage(err?.message || t('myPrompts.deleteFailed'));
       setShowToast(true);
     } finally {
       setPromptToDelete(null);
@@ -96,18 +96,18 @@ const MyPrompts: React.FC = () => {
           <div className="my-prompts-container">
             <div className="empty-state" style={{ textAlign: 'center', padding: '80px 20px', color: '#94a3b8' }}>
               <IonIcon icon={personOutline} style={{ fontSize: '56px', color: '#6366f1', marginBottom: '16px' }} />
-              <h2 style={{ color: '#ffffff', fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px' }}>Log In to View Your Prompts</h2>
+              <h2 style={{ color: '#ffffff', fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px' }}>{t('myPrompts.guestTitle')}</h2>
               <p style={{ fontSize: '0.95rem', marginBottom: '24px', maxWidth: '320px', margin: '0 auto 24px', lineHeight: '1.5', color: '#94a3b8' }}>
-                You are currently browsing as a guest. Please log in or register to view and manage your submitted prompts.
+                {t('myPrompts.guestMessage')}
               </p>
               <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
                 <IonButton fill="solid" onClick={() => navigate('/login')}>
                   <IonIcon icon={logInOutline} slot="start" />
-                  Log In
+                  {t('auth.loginBtn')}
                 </IonButton>
                 <IonButton fill="outline" onClick={() => navigate('/register')}>
                   <IonIcon icon={personAddOutline} slot="start" />
-                  Register
+                  {t('auth.registerBtn')}
                 </IonButton>
               </div>
             </div>
@@ -153,7 +153,7 @@ const MyPrompts: React.FC = () => {
           </IonButtons>
           <IonTitle style={{ fontSize: '17px', fontWeight: 600, color: '#ffffff' }}>{t('myPrompts.title')}</IonTitle>
           <IonButtons slot="end">
-            <button type="button" className="my-prompts-back-btn" onClick={() => navigate('/submit')} aria-label="Create Prompt">
+            <button type="button" className="my-prompts-back-btn" onClick={() => navigate('/submit')} aria-label={t('submitPrompt.title')}>
               <IonIcon icon={addOutline} />
             </button>
           </IonButtons>
@@ -164,16 +164,16 @@ const MyPrompts: React.FC = () => {
         <div className="my-prompts-container">
           <IonSegment value={filter} onIonChange={(e) => setFilter(e.detail.value as string)} className="my-prompts-filter">
             <IonSegmentButton value="all">
-              <IonLabel>All</IonLabel>
+              <IonLabel>{t('myPrompts.all')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value="pending">
-              <IonLabel>Pending Approval</IonLabel>
+              <IonLabel>{t('myPrompts.pending')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value="approved">
-              <IonLabel>Approved</IonLabel>
+              <IonLabel>{t('myPrompts.approved')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value="rejected">
-              <IonLabel>Rejected</IonLabel>
+              <IonLabel>{t('myPrompts.rejected')}</IonLabel>
             </IonSegmentButton>
           </IonSegment>
 
@@ -196,10 +196,10 @@ const MyPrompts: React.FC = () => {
             </div>
           ) : (
             <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8' }}>
-              <p style={{ fontSize: '1.1rem', marginBottom: '16px' }}>No prompts found in this section.</p>
+              <p style={{ fontSize: '1.1rem', marginBottom: '16px' }}>{t('myPrompts.noPromptsInSection')}</p>
               <IonButton fill="outline" onClick={() => navigate('/submit')}>
                 <IonIcon icon={createOutline} slot="start" />
-                Create New Prompt
+                {t('myPrompts.submitPrompt')}
               </IonButton>
             </div>
           )}
@@ -210,12 +210,12 @@ const MyPrompts: React.FC = () => {
         <IonAlert
           isOpen={promptToDelete !== null}
           onDidDismiss={() => setPromptToDelete(null)}
-          header="Confirm Delete"
-          message="Are you sure you want to delete this prompt? This action cannot be undone."
+          header={t('myPrompts.confirmDelete')}
+          message={t('myPrompts.deletePromptConfirm')}
           buttons={[
-            { text: 'Cancel', role: 'cancel' },
+            { text: t('common.cancel'), role: 'cancel' },
             {
-              text: 'Delete',
+              text: t('common.delete'),
               role: 'destructive',
               handler: confirmDelete,
             },

@@ -3,7 +3,6 @@ import { IonPage, IonContent } from '@ionic/react';
 import { useNavigate } from 'react-router-dom';
 import { useFavourites } from '../hooks/useFavourites';
 import { promptsApi } from '../api';
-import { MOCK_PROMPTS } from '../api/mockData';
 import { Prompt } from '../types';
 import { useTranslation } from '../i18n/context';
 import PromptCard from '../components/PromptCard';
@@ -16,14 +15,7 @@ const Favourites: React.FC = () => {
   const { favourites, toggleFavourite, isFavourited } = useFavourites();
   const { t } = useTranslation();
 
-  const getInitialPrompts = (): Prompt[] => {
-    if (favourites.length > 0) {
-      return MOCK_PROMPTS.filter((p) => favourites.includes(p.id));
-    }
-    return MOCK_PROMPTS.slice(0, 3);
-  };
-
-  const [prompts, setPrompts] = useState<Prompt[]>(getInitialPrompts);
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
 
   const loadFavourites = useCallback(async () => {
     if (favourites.length === 0) return;
@@ -35,8 +27,9 @@ const Favourites: React.FC = () => {
         .filter((r) => r.status === 'fulfilled')
         .map((r) => (r as PromiseFulfilledResult<Prompt>).value);
       if (loaded.length > 0) setPrompts(loaded);
+      else setPrompts([]);
     } catch {
-      // silent
+      setPrompts([]);
     }
   }, [favourites]);
 

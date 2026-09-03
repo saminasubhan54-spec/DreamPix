@@ -27,7 +27,7 @@ export const resultsApi = {
 
     let token: string | null = null;
     try {
-      token = localStorage.getItem('promptdeck_auth_token');
+      token = localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token');
       if (token) {
         token = token.replace(/^"|"$/g, '').trim();
       }

@@ -3,7 +3,7 @@ import {
   IonPage, IonContent, IonButton, IonIcon, IonInput, IonTextarea,
   IonSelect, IonSelectOption, IonToast, IonSpinner
 } from '@ionic/react';
-import { sendOutline, createOutline, closeOutline, cloudUploadOutline } from 'ionicons/icons';
+import { sendOutline, createOutline, closeOutline, cloudUploadOutline, personOutline, logInOutline, personAddOutline } from 'ionicons/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { categoriesApi, submissionsApi, promptsApi } from '../api';
 import { Category, Prompt } from '../types';
@@ -152,6 +152,10 @@ const SubmitPrompt: React.FC = () => {
 
   const handleSubmit = async () => {
     if (!validate()) return;
+    if (!user) {
+      navigate('/login');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -219,6 +223,49 @@ const SubmitPrompt: React.FC = () => {
         <IonContent className="submit-content" fullscreen>
           <div className="text-center py-5" style={{ textAlign: 'center', padding: '100px 0' }}>
             <IonSpinner name="crescent" color="primary" />
+          </div>
+        </IonContent>
+      </IonPage>
+    );
+  }
+
+  if (!authLoading && !user) {
+    return (
+      <IonPage>
+        <IonContent className="submit-content" fullscreen>
+          <div className="submit-container">
+            <div className="submit-header">
+              <button className="submit-back" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <div className="submit-header-text">
+                <h1 className="submit-page-title">{t('submitPrompt.title')}</h1>
+                <p className="submit-page-subtitle">{t('submitPrompt.subtitle')}</p>
+              </div>
+            </div>
+
+            <div className="submit-hero">
+              <div className="submit-hero-icon">
+                <IonIcon icon={personOutline} />
+              </div>
+              <h2 className="submit-title">{t('submitPrompt.guestTitle')}</h2>
+              <p className="submit-subtitle">{t('submitPrompt.guestMessage')}</p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '0 20px', maxWidth: '300px', margin: '0 auto' }}>
+              <IonButton expand="block" fill="solid" onClick={() => navigate('/login')}>
+                <IonIcon icon={logInOutline} slot="start" />
+                {t('auth.loginBtn')}
+              </IonButton>
+              <IonButton expand="block" fill="outline" onClick={() => navigate('/register')}>
+                <IonIcon icon={personAddOutline} slot="start" />
+                {t('auth.registerBtn')}
+              </IonButton>
+            </div>
+
+            <Footer />
           </div>
         </IonContent>
       </IonPage>

@@ -17,7 +17,7 @@ class PromptRepository
 
     public function findAll(string $search = '', string $status = '', ?int $categoryId = null, int $page = 1, int $perPage = 20, string $sort = 'new'): array
     {
-        $where = ['p.user_id IS NULL'];
+        $where = [];
         $params = [];
 
         if ($search !== '') {

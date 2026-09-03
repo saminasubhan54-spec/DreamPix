@@ -26,8 +26,6 @@ import EmptyState from '../components/EmptyState';
 import Footer from '../components/Footer';
 import './PromptDetail.css';
 
-import { MOCK_PROMPTS, MOCK_RESULTS } from '../api/mockData';
-
 const PromptDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -37,10 +35,9 @@ const PromptDetail: React.FC = () => {
   const { t, language } = useTranslation();
 
   const promptId = parseInt(id || '1', 10);
-  const initialPrompt = MOCK_PROMPTS.find((p) => p.id === promptId) || MOCK_PROMPTS[0];
 
-  const [rawPrompt, setPrompt] = useState<Prompt>(initialPrompt);
-  const prompt = useMemo(() => translatePrompt(rawPrompt, language, t), [rawPrompt, language, t]);
+  const [rawPrompt, setPrompt] = useState<Prompt | null>(null);
+  const prompt = useMemo(() => rawPrompt ? translatePrompt(rawPrompt, language, t) : null, [rawPrompt, language, t]);
 
   const isOwner = Boolean(
     (prompt as any)?.is_owner ||
@@ -72,13 +69,13 @@ const PromptDetail: React.FC = () => {
   }, [prompt?.image_url, prompt?.id]);
 
   const promptImageUrl = getValidImageUrl(prompt?.image_url);
-  const fallbackUrl = getFallbackImageUrl(prompt);
+  const fallbackUrl = prompt ? getFallbackImageUrl(prompt) : '';
   const displayImageUrl = heroImageStage === 'primary'
     ? (promptImageUrl || fallbackUrl)
     : (heroImageStage === 'fallback' ? DEFAULT_FALLBACK_IMAGE : fallbackUrl);
   const showFallbackGradient = heroImageStage === 'gradient';
-  const gradient = getGradientForPrompt(prompt);
-  const iconName = getIconForPrompt(prompt);
+  const gradient = prompt ? getGradientForPrompt(prompt) : '';
+  const iconName = prompt ? getIconForPrompt(prompt) : 'camera';
 
   const handleHeroImageError = () => {
     if (heroImageStage === 'primary') {
@@ -305,7 +302,7 @@ const PromptDetail: React.FC = () => {
             </button>
           </IonButtons>
           <IonButtons slot="end">
-            {isOwner && (
+            {isOwner && prompt && (
               <button
                 type="button"
                 className="detail-header-btn detail-header-btn--edit"
@@ -333,6 +330,9 @@ const PromptDetail: React.FC = () => {
       </IonHeader>
 
       <IonContent className="prompt-detail-content">
+        {!prompt ? (
+          <LoadingSkeleton />
+        ) : (
         <div className="prompt-detail-container">
             <h1 className="prompt-detail-top-title">{prompt.title}</h1>
             <div className="prompt-detail-hero">
@@ -644,6 +644,7 @@ const PromptDetail: React.FC = () => {
               />
             </div>
           </div>
+        )}
 
         <IonToast
           isOpen={showToast}

@@ -11,7 +11,7 @@ class AdminUserSeeder extends AbstractSeed
         $data = [
             [
                 'name' => 'Admin',
-                'email' => 'admin@promptdeck.com',
+                'email' => 'admin@prompteo.com',
                 'password' => password_hash('admin123', PASSWORD_DEFAULT),
                 'status' => 'active',
                 'created_at' => date('Y-m-d H:i:s'),

@@ -124,7 +124,7 @@ const Settings: React.FC = () => {
             <IonList className="settings-list">
               <IonItem button className="settings-item" onClick={() => navigate('/about')}>
                 <IonIcon icon={informationCircleOutline} slot="start" />
-                <IonLabel>{t('settings.aboutPromptDeck')}</IonLabel>
+                <IonLabel>{t('settings.aboutPrompteo')}</IonLabel>
                 <IonNote slot="end">v1.0.0</IonNote>
               </IonItem>
               <IonItem button className="settings-item" onClick={() => navigate('/privacy')}>

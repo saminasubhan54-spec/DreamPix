@@ -6,7 +6,6 @@ import {
 import { timeOutline, arrowBackOutline } from 'ionicons/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { promptsApi } from '../api';
-import { MOCK_PROMPTS } from '../api/mockData';
 import { Prompt } from '../types';
 import { appStorage } from '../utils/storage';
 import { useTranslation } from '../i18n/context';
@@ -21,33 +20,26 @@ const Search: React.FC = () => {
   const location = useLocation();
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Prompt[]>(MOCK_PROMPTS);
+  const [results, setResults] = useState<Prompt[]>([]);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [searched, setSearched] = useState(false);
 
   const performSearch = useCallback(async (searchQuery: string) => {
     if (!searchQuery.trim()) return;
     setSearched(true);
-    const qLower = searchQuery.toLowerCase().trim();
-    const filtered = MOCK_PROMPTS.filter(
-      (p) =>
-        p.title.toLowerCase().includes(qLower) ||
-        p.prompt_body.toLowerCase().includes(qLower) ||
-        (p.category_name && p.category_name.toLowerCase().includes(qLower)) ||
-        (p.tags && p.tags.toLowerCase().includes(qLower))
-    );
-    setResults(filtered.length > 0 ? filtered : MOCK_PROMPTS);
 
     try {
       const data = await promptsApi.search(searchQuery.trim());
       if (data && data.items && data.items.length > 0) {
-        setResults(data.items.filter((p) => !p.user_id));
+        setResults(data.items);
+      } else {
+        setResults([]);
       }
       await appStorage.addRecentSearch(searchQuery.trim());
       const updated = await appStorage.getRecentSearches();
       setRecentSearches(updated);
     } catch {
-      // silent
+      setResults([]);
     }
   }, []);
 
@@ -71,7 +63,7 @@ const Search: React.FC = () => {
   };
 
   const clearRecentSearches = async () => {
-    await appStorage.setObject('promptdeck_recent_searches', []);
+    await appStorage.clearRecentSearches();
     setRecentSearches([]);
   };
 

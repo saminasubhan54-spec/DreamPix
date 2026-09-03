@@ -29,6 +29,7 @@ import './theme/variables.css';
 import './theme/global-fixes.css';
 
 import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 import Splash from './pages/Splash';
 import Onboarding from './pages/Onboarding';
 import Home from './pages/Home';
@@ -58,12 +59,22 @@ setupIonicReact({
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import { useTranslation, I18nProvider } from './i18n/context';
+import { useAuth } from './context/AuthContext';
 
 const TabLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const pathname = location.pathname;
   const { t } = useTranslation();
+  const { user } = useAuth();
+
+  const handleTabClick = (path: string, requiresAuth: boolean) => {
+    if (requiresAuth && !user) {
+      navigate('/login');
+    } else {
+      navigate(path);
+    }
+  };
 
   return (
     <div className="ion-tabs-layout">
@@ -79,15 +90,15 @@ const TabLayout: React.FC = () => {
           <IonIcon icon={apps} />
           <IonLabel>{t('nav.explore')}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="create" selected={pathname === '/submit'} onClick={() => navigate('/submit')}>
+        <IonTabButton tab="create" selected={pathname === '/submit'} onClick={() => handleTabClick('/submit', true)}>
           <IonIcon icon={createOutline} />
           <IonLabel>{t('nav.create')}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="favourites" selected={pathname === '/favourites'} onClick={() => navigate('/favourites')}>
+        <IonTabButton tab="favourites" selected={pathname === '/favourites'} onClick={() => handleTabClick('/favourites', true)}>
           <IonIcon icon={heart} />
           <IonLabel>{t('nav.saved')}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="profile" selected={pathname.startsWith('/profile') || pathname === '/login' || pathname === '/register'} onClick={() => navigate('/profile')}>
+        <IonTabButton tab="profile" selected={pathname.startsWith('/profile')} onClick={() => handleTabClick('/profile', true)}>
           <IonIcon icon={person} />
           <IonLabel>{t('nav.profile')}</IonLabel>
         </IonTabButton>
@@ -106,20 +117,25 @@ const router = createBrowserRouter([
       { path: 'category/:id', element: <CategoryList /> },
       { path: 'prompt/:id', element: <PromptDetail /> },
       { path: 'search', element: <Search /> },
-      { path: 'submit', element: <SubmitPrompt /> },
-      { path: 'edit-prompt/:id', element: <SubmitPrompt /> },
-      { path: 'favourites', element: <Favourites /> },
-      { path: 'profile', element: <Profile /> },
-      { path: 'edit-profile', element: <EditProfile /> },
-      { path: 'login', element: <Login /> },
-      { path: 'register', element: <Register /> },
-      { path: 'my-prompts', element: <MyPrompts /> },
       { path: 'trending', element: <TrendDrop /> },
       { path: 'image-to-prompt', element: <ImageToPrompt /> },
-      { path: 'settings', element: <Settings /> },
       { path: 'about', element: <About /> },
       { path: 'privacy', element: <PrivacyPolicy /> },
       { path: 'terms', element: <TermsOfService /> },
+      { path: 'login', element: <Login /> },
+      { path: 'register', element: <Register /> },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          { path: 'submit', element: <SubmitPrompt /> },
+          { path: 'edit-prompt/:id', element: <SubmitPrompt /> },
+          { path: 'favourites', element: <Favourites /> },
+          { path: 'profile', element: <Profile /> },
+          { path: 'edit-profile', element: <EditProfile /> },
+          { path: 'my-prompts', element: <MyPrompts /> },
+          { path: 'settings', element: <Settings /> },
+        ],
+      },
       { path: '', element: <Navigate to="home" replace /> },
     ],
   },

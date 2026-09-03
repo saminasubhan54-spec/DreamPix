@@ -34,7 +34,7 @@ const Splash: React.FC<SplashProps> = ({ onComplete }) => {
                 </defs>
               </svg>
             </div>
-            <h1 className="splash-title">PromptDeck</h1>
+            <h1 className="splash-title">Prompteo</h1>
             <p className="splash-subtitle">{t('splash.subtitle')}</p>
           </div>
         </div>
