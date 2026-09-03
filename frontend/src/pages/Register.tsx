@@ -11,8 +11,7 @@ import {
   documentTextOutline,
   eyeOutline,
   eyeOffOutline,
-  alertCircleOutline,
-  personAddOutline
+  alertCircleOutline
 } from 'ionicons/icons';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../i18n/context';
@@ -77,8 +76,20 @@ const Register: React.FC = () => {
           </div>
 
           <div className="auth-hero">
-            <div className="auth-badge-icon">
-              <IonIcon icon={personAddOutline} />
+            <div className="auth-brand-logo">
+              <div className="auth-logo-glow" />
+              <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" className="auth-logo-svg">
+                <rect width="60" height="60" rx="16" fill="url(#register-brand-grad)" />
+                <path d="M18 20h24v4H18zM18 28h18v4H18zM18 36h22v4H18z" fill="white" opacity="0.95" />
+                <circle cx="42" cy="38" r="8" fill="white" opacity="0.25" />
+                <path d="M40 38l2 2 4-4" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
+                <defs>
+                  <linearGradient id="register-brand-grad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#6366f1" />
+                    <stop offset="1" stopColor="#a855f7" />
+                  </linearGradient>
+                </defs>
+              </svg>
             </div>
             <h1 className="auth-hero-title">{t('auth.createAccount')}</h1>
             <p className="auth-hero-subtitle">{t('auth.createAccountSubtitle')}</p>
