@@ -18,7 +18,7 @@ const TrendDrop: React.FC = () => {
   useEffect(() => {
     promptsApi.getTrending()
       .then((data) => {
-        if (data && data.length > 0) setPrompts(data);
+        if (data && data.length > 0) setPrompts(data.filter((p) => !p.user_id));
       })
       .catch(() => {});
   }, []);

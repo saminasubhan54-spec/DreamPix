@@ -39,12 +39,12 @@ class UserAuthMiddleware implements MiddlewareInterface
         }
 
         if (empty($token)) {
-            return $this->responseService->error('Unauthorized: Missing token', null, 401);
+            return $this->responseService->error('Unauthorized: Missing token', 401);
         }
 
         $userId = $this->userService->verifyToken($token);
         if ($userId === null) {
-            return $this->responseService->error('Unauthorized: Invalid or expired token', null, 401);
+            return $this->responseService->error('Unauthorized: Invalid or expired token', 401);
         }
 
         $request = $request->withAttribute('user_id', $userId);

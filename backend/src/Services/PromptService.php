@@ -38,7 +38,7 @@ class PromptService
             return ['code' => 404, 'message' => 'Prompt not found'];
         }
 
-        if ((int) ($prompt['user_id'] ?? 0) !== $userId) {
+        if (empty($prompt['user_id']) || (int) $prompt['user_id'] !== $userId) {
             return ['code' => 403, 'message' => 'Forbidden: You do not own this prompt'];
         }
 

@@ -37,11 +37,14 @@ class DashboardController
         $publishedPrompts = $promptService->countByStatus('published');
         $draftPrompts = $promptService->countByStatus('draft');
 
+        $pendingResults = $db->count('prompt_results', "status = 'pending'");
+
         $this->smarty->assign('total_users', $totalUsers);
         $this->smarty->assign('total_prompts', $totalPrompts);
         $this->smarty->assign('total_categories', $totalCategories);
         $this->smarty->assign('published_prompts', $publishedPrompts);
         $this->smarty->assign('draft_prompts', $draftPrompts);
+        $this->smarty->assign('pending_results', $pendingResults);
         $this->smarty->assign('admin_name', $_SESSION['admin_name'] ?? 'Admin');
         $this->smarty->assign('csrf_token', CsrfHelper::getToken());
         $this->smarty->assign('current_page', 'dashboard');

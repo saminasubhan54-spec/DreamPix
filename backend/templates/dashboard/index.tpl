@@ -83,6 +83,10 @@
                 <h5 class="card-title">Quick Actions</h5>
                 <div class="d-grid gap-2">
                     <a href="/admin/prompts/create" class="btn btn-primary text-start"><i class="bi bi-plus-lg me-2"></i> New Prompt</a>
+                    <a href="/admin/results?status=pending" class="btn btn-outline-success text-start d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-images me-2"></i> Review Result Approvals</span>
+                        {if $pending_results > 0}<span class="badge bg-success rounded-pill">{$pending_results} pending</span>{/if}
+                    </a>
                     <a href="/admin/categories/create" class="btn btn-outline-primary text-start"><i class="bi bi-plus-lg me-2"></i> New Category</a>
                     <a href="/admin/prompts" class="btn btn-outline-secondary text-start"><i class="bi bi-list me-2"></i> Manage Prompts</a>
                     <a href="/admin/categories" class="btn btn-outline-secondary text-start"><i class="bi bi-list me-2"></i> Manage Categories</a>

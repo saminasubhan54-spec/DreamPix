@@ -129,7 +129,7 @@ class UserApiController
             return $this->response->error('Prompt not found', 404);
         }
 
-        if ((int) ($prompt['user_id'] ?? 0) !== $userId) {
+        if (empty($prompt['user_id']) || (int) $prompt['user_id'] !== $userId) {
             return $this->response->error('Forbidden: You do not own this prompt', 403);
         }
 

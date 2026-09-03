@@ -187,6 +187,39 @@
             var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
                 return new bootstrap.Tooltip(tooltipTriggerEl);
             });
+
+            // Automatically dismiss success and alert banners after 3 seconds (3000ms)
+            var alerts = document.querySelectorAll('.alert.alert-success, .alert.alert-dismissible');
+            if (alerts.length > 0) {
+                setTimeout(function () {
+                    alerts.forEach(function (alertEl) {
+                        alertEl.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                        alertEl.style.opacity = '0';
+                        alertEl.style.transform = 'translateY(-8px)';
+                        setTimeout(function () {
+                            try {
+                                var bsAlert = bootstrap.Alert.getOrCreateInstance(alertEl);
+                                bsAlert.close();
+                            } catch (e) {
+                                alertEl.remove();
+                            }
+                        }, 400);
+                    });
+
+                    // Remove success/error query params from browser URL so refresh doesn't reshow
+                    if (window.history.replaceState && (window.location.search.includes('success=') || window.location.search.includes('error='))) {
+                        var cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
+                        var params = new URLSearchParams(window.location.search);
+                        params.delete('success');
+                        params.delete('error');
+                        var qs = params.toString();
+                        if (qs) {
+                            cleanUrl += '?' + qs;
+                        }
+                        window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
+                    }
+                }, 3000);
+            }
         });
     </script>
     {block name="scripts"}{/block}

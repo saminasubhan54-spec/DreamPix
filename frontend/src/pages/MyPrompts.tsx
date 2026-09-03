@@ -3,11 +3,15 @@ import {
   IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel,
   IonHeader, IonToolbar, IonButtons, IonIcon, IonFooter, IonAlert, IonToast, IonSpinner, IonButton, IonTitle
 } from '@ionic/react';
-import { arrowBackOutline, home, apps, createOutline, bookmark, person, addOutline } from 'ionicons/icons';
+import {
+  arrowBackOutline, home, apps, createOutline, bookmark, person, addOutline,
+  personOutline, logInOutline, personAddOutline
+} from 'ionicons/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { promptsApi } from '../api';
 import { Prompt } from '../types';
 import { useTranslation } from '../i18n/context';
+import { useAuth } from '../context/AuthContext';
 import PromptCard from '../components/PromptCard';
 import './MyPrompts.css';
 
@@ -15,6 +19,7 @@ const MyPrompts: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
+  const { user, loading: authLoading } = useAuth();
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [filter, setFilter] = useState<string>('all');
   const [loading, setLoading] = useState<boolean>(true);
@@ -23,11 +28,20 @@ const MyPrompts: React.FC = () => {
   const [showToast, setShowToast] = useState<boolean>(false);
 
   const loadPrompts = useCallback(async (statusFilter: string) => {
+    if (!user) {
+      setPrompts([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const data = await promptsApi.getUserPrompts(statusFilter);
       if (data && Array.isArray(data.items)) {
-        setPrompts(data.items);
+        // Enforce strict ownership: a user can only see their own prompts
+        const userPrompts = data.items.filter(
+          (p) => p.user_id && Number(p.user_id) === Number(user.id)
+        );
+        setPrompts(userPrompts);
       } else {
         setPrompts([]);
       }
@@ -36,11 +50,18 @@ const MyPrompts: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    loadPrompts(filter);
-  }, [filter, loadPrompts, location.key]);
+    if (!authLoading) {
+      if (user) {
+        loadPrompts(filter);
+      } else {
+        setPrompts([]);
+        setLoading(false);
+      }
+    }
+  }, [filter, loadPrompts, location.key, user, authLoading]);
 
   const confirmDelete = async () => {
     if (promptToDelete === null) return;
@@ -56,6 +77,70 @@ const MyPrompts: React.FC = () => {
       setPromptToDelete(null);
     }
   };
+
+  if (!authLoading && !user) {
+    return (
+      <IonPage>
+        <IonHeader translucent={false} className="my-prompts-header">
+          <IonToolbar color="dark" className="my-prompts-toolbar" style={{ '--background': '#0f1322', boxShadow: 'none' } as React.CSSProperties}>
+            <IonButtons slot="start">
+              <button type="button" className="my-prompts-back-btn" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+                <IonIcon icon={arrowBackOutline} />
+              </button>
+            </IonButtons>
+            <IonTitle style={{ fontSize: '17px', fontWeight: 600, color: '#ffffff' }}>{t('myPrompts.title')}</IonTitle>
+          </IonToolbar>
+        </IonHeader>
+
+        <IonContent className="my-prompts-content">
+          <div className="my-prompts-container">
+            <div className="empty-state" style={{ textAlign: 'center', padding: '80px 20px', color: '#94a3b8' }}>
+              <IonIcon icon={personOutline} style={{ fontSize: '56px', color: '#6366f1', marginBottom: '16px' }} />
+              <h2 style={{ color: '#ffffff', fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px' }}>Log In to View Your Prompts</h2>
+              <p style={{ fontSize: '0.95rem', marginBottom: '24px', maxWidth: '320px', margin: '0 auto 24px', lineHeight: '1.5', color: '#94a3b8' }}>
+                You are currently browsing as a guest. Please log in or register to view and manage your submitted prompts.
+              </p>
+              <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                <IonButton fill="solid" onClick={() => navigate('/login')}>
+                  <IonIcon icon={logInOutline} slot="start" />
+                  Log In
+                </IonButton>
+                <IonButton fill="outline" onClick={() => navigate('/register')}>
+                  <IonIcon icon={personAddOutline} slot="start" />
+                  Register
+                </IonButton>
+              </div>
+            </div>
+          </div>
+        </IonContent>
+
+        <IonFooter className="my-prompts-footer-bar">
+          <div className="my-prompts-bottom-nav">
+            <button type="button" onClick={() => navigate('/home')} className="bottom-nav-btn">
+              <IonIcon icon={home} />
+              <span>{t('nav.home')}</span>
+            </button>
+            <button type="button" onClick={() => navigate('/categories')} className="bottom-nav-btn">
+              <IonIcon icon={apps} />
+              <span>{t('nav.explore')}</span>
+            </button>
+            <button type="button" onClick={() => navigate('/submit')} className="bottom-nav-btn">
+              <IonIcon icon={createOutline} />
+              <span>{t('nav.create')}</span>
+            </button>
+            <button type="button" onClick={() => navigate('/favourites')} className="bottom-nav-btn">
+              <IonIcon icon={bookmark} />
+              <span>{t('nav.saved')}</span>
+            </button>
+            <button type="button" onClick={() => navigate('/profile')} className="bottom-nav-btn">
+              <IonIcon icon={person} />
+              <span>{t('nav.profile')}</span>
+            </button>
+          </div>
+        </IonFooter>
+      </IonPage>
+    );
+  }
 
   return (
     <IonPage>
@@ -103,8 +188,8 @@ const MyPrompts: React.FC = () => {
                   key={prompt.id}
                   prompt={prompt}
                   showStatusBadge={true}
-                  onEdit={(id) => navigate(`/edit-prompt/${id}`)}
-                  onDelete={(id) => setPromptToDelete(id)}
+                  onEdit={user && Number(prompt.user_id) === Number(user.id) ? (id) => navigate(`/edit-prompt/${id}`) : undefined}
+                  onDelete={user && Number(prompt.user_id) === Number(user.id) ? (id) => setPromptToDelete(id) : undefined}
                   onClick={() => navigate(`/prompt/${prompt.id}`)}
                 />
               ))}

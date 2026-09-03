@@ -69,12 +69,23 @@ class PromptApiController
             $userId = $userService->verifyToken($token);
         }
 
-        $isOwner = $userId !== null && (int) ($prompt['user_id'] ?? 0) === $userId;
-        $isPublic = in_array($prompt['status'] ?? '', ['approved', 'published'], true);
+        $isOwner = $userId !== null && !empty($prompt['user_id']) && (int) $prompt['user_id'] === $userId;
 
-        if (!$isPublic && !$isOwner) {
+        // If prompt was created by a user, it can ONLY be seen by its owner
+        if (!empty($prompt['user_id']) && !$isOwner) {
             return $this->responseService->error('Prompt not found', 404);
         }
+
+        $isPublic = empty($prompt['user_id']) && in_array($prompt['status'] ?? '', ['approved', 'published'], true);
+
+        if (empty($prompt['user_id']) && !$isPublic) {
+            return $this->responseService->error('Prompt not found', 404);
+        }
+
+        if (isset($prompt['user_id']) && $prompt['user_id'] !== null) {
+            $prompt['user_id'] = (int) $prompt['user_id'];
+        }
+        $prompt['is_owner'] = $isOwner;
 
         return $this->responseService->success($prompt);
     }

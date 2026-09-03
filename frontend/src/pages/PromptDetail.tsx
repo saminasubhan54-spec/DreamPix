@@ -14,6 +14,7 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { promptsApi, resultsApi } from '../api';
 import { Prompt, PromptResult } from '../types';
 import { useFavourites } from '../hooks/useFavourites';
+import { useAuth } from '../context/AuthContext';
 import { appStorage } from '../utils/storage';
 import { getValidImageUrl } from '../utils/url';
 import { getGradientForPrompt, getFallbackImageUrl, getIconForPrompt, DEFAULT_FALLBACK_IMAGE } from '../utils/imageHelper';
@@ -32,6 +33,7 @@ const PromptDetail: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toggleFavourite, isFavourited } = useFavourites();
+  const { user } = useAuth();
   const { t, language } = useTranslation();
 
   const promptId = parseInt(id || '1', 10);
@@ -39,6 +41,12 @@ const PromptDetail: React.FC = () => {
 
   const [rawPrompt, setPrompt] = useState<Prompt>(initialPrompt);
   const prompt = useMemo(() => translatePrompt(rawPrompt, language, t), [rawPrompt, language, t]);
+
+  const isOwner = Boolean(
+    (prompt as any)?.is_owner ||
+    (rawPrompt as any)?.is_owner ||
+    (user?.id && (prompt?.user_id || rawPrompt?.user_id) && Number(user.id) === Number(prompt?.user_id || rawPrompt?.user_id))
+  );
   const [copied, setCopied] = useState(false);
   const [copiedNegative, setCopiedNegative] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -80,7 +88,7 @@ const PromptDetail: React.FC = () => {
     }
   };
 
-  const [results, setResults] = useState<PromptResult[]>(MOCK_RESULTS);
+  const [results, setResults] = useState<PromptResult[]>([]);
 
 
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -104,13 +112,14 @@ const PromptDetail: React.FC = () => {
   const loadResults = useCallback(async () => {
     try {
       const data = await resultsApi.getByPromptId(promptId);
-      if (data && data.length > 0) setResults(data);
+      setResults(Array.isArray(data) ? data : []);
     } catch {
-      // Results may not be available
+      setResults([]);
     }
   }, [promptId]);
 
   useEffect(() => {
+    setResults([]);
     loadPrompt();
     loadResults();
   }, [loadPrompt, loadResults]);
@@ -258,8 +267,8 @@ const PromptDetail: React.FC = () => {
       setUploadPreview(null);
       setUploadCaption('');
       loadResults();
-    } catch {
-      setToastMessage(t('promptDetail.failedToUpload'));
+    } catch (err: any) {
+      setToastMessage(err?.message || t('promptDetail.failedToUpload'));
       setShowToast(true);
     } finally {
       setUploading(false);
@@ -296,15 +305,17 @@ const PromptDetail: React.FC = () => {
             </button>
           </IonButtons>
           <IonButtons slot="end">
-            <button
-              type="button"
-              className="detail-header-btn detail-header-btn--edit"
-              onClick={() => navigate(`/edit-prompt/${prompt.id}`)}
-              aria-label="Edit prompt"
-              title="Edit prompt"
-            >
-              <IonIcon icon={createOutline} />
-            </button>
+            {isOwner && (
+              <button
+                type="button"
+                className="detail-header-btn detail-header-btn--edit"
+                onClick={() => navigate(`/edit-prompt/${prompt.id}`)}
+                aria-label="Edit prompt"
+                title="Edit prompt"
+              >
+                <IonIcon icon={createOutline} />
+              </button>
+            )}
             <button
               type="button"
               className={`detail-header-btn ${isFavourited(prompt?.id || 0) ? 'detail-header-btn--active' : ''}`}
@@ -344,27 +355,31 @@ const PromptDetail: React.FC = () => {
                   <IonIcon icon={iconName} style={{ fontSize: '48px', color: '#ffffff' }} />
                 </div>
               )}
-              <button
-                type="button"
-                className="detail-hero-edit-btn"
-                onClick={() => navigate(`/edit-prompt/${prompt.id}`)}
-                title="Edit Prompt & Change Cover Image"
-              >
-                <IonIcon icon={cameraOutline} />
-                <span>Edit / Change Image</span>
-              </button>
+              {isOwner && (
+                <button
+                  type="button"
+                  className="detail-hero-edit-btn"
+                  onClick={() => navigate(`/edit-prompt/${prompt.id}`)}
+                  title="Edit Prompt & Change Cover Image"
+                >
+                  <IonIcon icon={cameraOutline} />
+                  <span>Edit / Change Image</span>
+                </button>
+              )}
             </div>
 
 
             <div className="prompt-detail-body">
-              <button
-                type="button"
-                className="detail-edit-banner-btn"
-                onClick={() => navigate(`/edit-prompt/${prompt.id}`)}
-              >
-                <IonIcon icon={createOutline} />
-                <span>Edit Prompt & Change Cover Image</span>
-              </button>
+              {isOwner && (
+                <button
+                  type="button"
+                  className="detail-edit-banner-btn"
+                  onClick={() => navigate(`/edit-prompt/${prompt.id}`)}
+                >
+                  <IonIcon icon={createOutline} />
+                  <span>Edit Prompt & Change Cover Image</span>
+                </button>
+              )}
               <div className="prompt-detail-badges">
                 {prompt.category_name && prompt.category_id && (
                   <button
@@ -633,7 +648,7 @@ const PromptDetail: React.FC = () => {
         <IonToast
           isOpen={showToast}
           message={toastMessage}
-          duration={2000}
+          duration={3000}
           onDidDismiss={() => setShowToast(false)}
         />
 

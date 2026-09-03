@@ -50,7 +50,8 @@ const CategoryList: React.FC = () => {
 
       if (catData.status === 'fulfilled') setCategory(catData.value);
       if (promptsData.status === 'fulfilled' && promptsData.value.items.length > 0) {
-        setPrompts(sortPrompts(promptsData.value.items, filter));
+        const publicItems = promptsData.value.items.filter((p) => !p.user_id);
+        setPrompts(sortPrompts(publicItems, filter));
       } else {
         const cPrompts = MOCK_PROMPTS.filter((p) => p.category_id === categoryId);
         const base = cPrompts.length > 0 ? cPrompts : MOCK_PROMPTS;

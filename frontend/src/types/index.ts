@@ -35,6 +35,7 @@ export interface Prompt {
   created_at: string;
   updated_at: string;
   is_favourited?: boolean;
+  is_owner?: boolean;
   copy_count?: number;
   favourite_count?: number;
   title_i18n?: LocalizedString;

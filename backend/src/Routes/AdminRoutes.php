@@ -9,6 +9,7 @@ use App\Controllers\Admin\LoginController;
 use App\Controllers\Admin\CategoryController;
 use App\Controllers\Admin\PromptController;
 use App\Controllers\Admin\UserPromptController;
+use App\Controllers\Admin\ResultApprovalController;
 use App\Controllers\Admin\UserController;
 use App\Controllers\Admin\SettingsController;
 use App\Middleware\AdminAuthMiddleware;
@@ -19,6 +20,20 @@ class AdminRoutes
     public static function register(App $app): void
     {
         $app->group('/admin', function ($group) {
+            $group->get('', function ($request, $response) {
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
+                }
+                $target = !empty($_SESSION['admin_id']) ? '/admin/dashboard' : '/admin/login';
+                return $response->withStatus(302)->withHeader('Location', $target);
+            });
+            $group->get('/', function ($request, $response) {
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
+                }
+                $target = !empty($_SESSION['admin_id']) ? '/admin/dashboard' : '/admin/login';
+                return $response->withStatus(302)->withHeader('Location', $target);
+            });
             $group->get('/login', [LoginController::class, 'showLogin']);
             $group->post('/login', [LoginController::class, 'login']);
             $group->get('/logout', [LoginController::class, 'logout']);
@@ -45,6 +60,13 @@ class AdminRoutes
             $group->post('/user-prompts/{id}/approve', [UserPromptController::class, 'approve']);
             $group->post('/user-prompts/{id}/reject', [UserPromptController::class, 'reject']);
             $group->post('/user-prompts/{id}/delete', [UserPromptController::class, 'delete']);
+
+            // User Uploaded Results moderation routes
+            $group->get('/results', [ResultApprovalController::class, 'index']);
+            $group->get('/results/{id}', [ResultApprovalController::class, 'show']);
+            $group->post('/results/{id}/approve', [ResultApprovalController::class, 'approve']);
+            $group->post('/results/{id}/reject', [ResultApprovalController::class, 'reject']);
+            $group->post('/results/{id}/delete', [ResultApprovalController::class, 'delete']);
 
             $group->get('/categories', [CategoryController::class, 'index']);
             $group->get('/categories/create', [CategoryController::class, 'create']);

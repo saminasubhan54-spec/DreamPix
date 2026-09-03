@@ -92,7 +92,7 @@ class ApiClient {
       return {
         success: true,
         message: null,
-        data: MOCK_RESULTS as unknown as T,
+        data: { items: [] } as unknown as T,
       };
     }
 
@@ -108,7 +108,11 @@ class ApiClient {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseUrl}${endpoint}`;
-    const isStrictApiEndpoint = endpoint.startsWith('/auth/') || endpoint.startsWith('/user/') || endpoint.startsWith('/submissions');
+    const method = (options.method || 'GET').toUpperCase();
+    const isStrictApiEndpoint = endpoint.startsWith('/auth/') ||
+      endpoint.startsWith('/user/') ||
+      endpoint.startsWith('/submissions') ||
+      (endpoint.startsWith('/prompts') && method !== 'GET');
 
     let currentLang = 'en';
     let token: string | null = null;

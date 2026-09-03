@@ -11,10 +11,10 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {if $current_page === 'prompts' || $current_page === 'user_prompts' || $current_page === 'categories'}active{/if}" href="#contentMenu" data-bs-toggle="collapse" role="button" aria-expanded="{if $current_page === 'prompts' || $current_page === 'user_prompts' || $current_page === 'categories'}true{else}false{/if}">
+            <a class="nav-link {if $current_page === 'prompts' || $current_page === 'user_prompts' || $current_page === 'results' || $current_page === 'categories'}active{/if}" href="#contentMenu" data-bs-toggle="collapse" role="button" aria-expanded="{if $current_page === 'prompts' || $current_page === 'user_prompts' || $current_page === 'results' || $current_page === 'categories'}true{else}false{/if}">
                 <i class="bi bi-file-earmark-text"></i> Content <i class="bi bi-chevron-down float-end mt-1"></i>
             </a>
-            <div class="collapse {if $current_page === 'prompts' || $current_page === 'user_prompts' || $current_page === 'categories'}show{/if}" id="contentMenu">
+            <div class="collapse {if $current_page === 'prompts' || $current_page === 'user_prompts' || $current_page === 'results' || $current_page === 'categories'}show{/if}" id="contentMenu">
                 <ul class="nav flex-column ms-3">
                     <li class="nav-item">
                         <a class="nav-link {if $current_page === 'prompts'}active{/if}" href="/admin/prompts">
@@ -24,6 +24,11 @@
                     <li class="nav-item">
                         <a class="nav-link {if $current_page === 'user_prompts'}active{/if}" href="/admin/user-prompts">
                             <i class="bi bi-inbox-fill"></i> User Prompts
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {if $current_page === 'results'}active{/if}" href="/admin/results">
+                            <i class="bi bi-images"></i> Result Approvals
                         </a>
                     </li>
                     <li class="nav-item">

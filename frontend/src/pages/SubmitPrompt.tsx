@@ -6,8 +6,9 @@ import {
 import { sendOutline, createOutline, closeOutline, cloudUploadOutline } from 'ionicons/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { categoriesApi, submissionsApi, promptsApi } from '../api';
-import { Category } from '../types';
+import { Category, Prompt } from '../types';
 import { useTranslation } from '../i18n/context';
+import { useAuth } from '../context/AuthContext';
 import { getTranslatedCategory } from '../utils/category';
 import { getValidImageUrl } from '../utils/url';
 import Footer from '../components/Footer';
@@ -18,8 +19,10 @@ const SubmitPrompt: React.FC = () => {
   const isEditMode = Boolean(id);
 
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(null);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(isEditMode);
   const [showToast, setShowToast] = useState(false);
@@ -54,6 +57,7 @@ const SubmitPrompt: React.FC = () => {
         promptsApi.getById(promptId)
           .then((prompt) => {
             if (prompt) {
+              setLoadedPrompt(prompt);
               setForm({
                 title: prompt.title || '',
                 prompt_body: prompt.prompt_body || '',
@@ -79,6 +83,23 @@ const SubmitPrompt: React.FC = () => {
       }
     }
   }, [id]);
+
+  useEffect(() => {
+    if (isEditMode && !initialLoading && !authLoading && loadedPrompt) {
+      const isOwner = Boolean(
+        (loadedPrompt as any).is_owner ||
+        (user?.id && loadedPrompt.user_id && Number(user.id) === Number(loadedPrompt.user_id))
+      );
+      if (!isOwner) {
+        setToastMessage('You can only edit prompts that you created.');
+        setToastColor('danger');
+        setShowToast(true);
+        setTimeout(() => {
+          navigate(id ? `/prompt/${id}` : '/', { replace: true });
+        }, 1200);
+      }
+    }
+  }, [isEditMode, initialLoading, authLoading, loadedPrompt, user, id, navigate]);
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -145,6 +166,20 @@ const SubmitPrompt: React.FC = () => {
         difficulty: form.difficulty,
         image_url: form.image_url.trim() || undefined,
       };
+
+      if (isEditMode && loadedPrompt) {
+        const isOwner = Boolean(
+          (loadedPrompt as any).is_owner ||
+          (user?.id && loadedPrompt.user_id && Number(user.id) === Number(loadedPrompt.user_id))
+        );
+        if (!isOwner) {
+          setToastMessage('You can only edit prompts that you created.');
+          setToastColor('danger');
+          setShowToast(true);
+          setLoading(false);
+          return;
+        }
+      }
 
       if (isEditMode && id) {
         await promptsApi.updateUserPrompt(parseInt(id, 10), payload);

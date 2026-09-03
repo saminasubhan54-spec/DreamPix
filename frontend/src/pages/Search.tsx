@@ -41,7 +41,7 @@ const Search: React.FC = () => {
     try {
       const data = await promptsApi.search(searchQuery.trim());
       if (data && data.items && data.items.length > 0) {
-        setResults(data.items);
+        setResults(data.items.filter((p) => !p.user_id));
       }
       await appStorage.addRecentSearch(searchQuery.trim());
       const updated = await appStorage.getRecentSearches();

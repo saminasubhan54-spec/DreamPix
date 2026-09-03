@@ -121,7 +121,7 @@ const Profile: React.FC = () => {
                 <IonIcon icon={createOutline} slot="start" />
                 <IonLabel>{t('profile.submitPrompt')}</IonLabel>
               </IonItem>
-              <IonItem button onClick={() => navigate('/my-prompts')} className="profile-list-item">
+              <IonItem button onClick={() => navigate(user ? '/my-prompts' : '/login')} className="profile-list-item">
                 <IonIcon icon={documentTextOutline} slot="start" />
                 <IonLabel>{t('profile.myPrompts')}</IonLabel>
               </IonItem>

@@ -51,4 +51,39 @@ class ResultService
 
         $this->repo->addReport($resultId, $userId, $reason);
     }
+
+    public function listForAdmin(?string $status = null, ?string $search = null, int $page = 1, int $perPage = 20): array
+    {
+        return $this->repo->listForAdmin($status, $search, $page, $perPage);
+    }
+
+    public function findWithDetails(int $id): ?array
+    {
+        return $this->repo->findWithDetails($id);
+    }
+
+    public function approve(int $id, int $adminId): bool
+    {
+        return $this->repo->approve($id, $adminId);
+    }
+
+    public function reject(int $id, ?string $reason, int $adminId): bool
+    {
+        return $this->repo->reject($id, $reason, $adminId);
+    }
+
+    public function delete(int $id): bool
+    {
+        return $this->repo->delete($id);
+    }
+
+    public function countByStatus(string $status): int
+    {
+        return $this->repo->countByStatus($status);
+    }
+
+    public function countAll(): int
+    {
+        return $this->repo->countAll();
+    }
 }

@@ -68,4 +68,103 @@ class ResultRepository
             'reason' => $reason,
         ]);
     }
+
+    public function listForAdmin(?string $status = null, ?string $search = null, int $page = 1, int $perPage = 20): array
+    {
+        $where = [];
+        $params = [];
+
+        if (!empty($status) && $status !== 'all') {
+            $where[] = "r.status = ?";
+            $params[] = $status;
+        }
+
+        if (!empty($search)) {
+            $term = '%' . trim($search) . '%';
+            $where[] = "(p.title LIKE ? OR r.creator_handle LIKE ? OR r.caption LIKE ?)";
+            $params[] = $term;
+            $params[] = $term;
+            $params[] = $term;
+        }
+
+        $whereClause = !empty($where) ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        // Count total
+        $countSql = "SELECT COUNT(*) as cnt 
+                     FROM prompt_results r 
+                     LEFT JOIN prompts p ON r.prompt_id = p.id 
+                     {$whereClause}";
+        $countRow = $this->db->fetchOne($countSql, $params);
+        $total = (int) ($countRow['cnt'] ?? 0);
+
+        // Fetch paginated
+        $offset = ($page - 1) * $perPage;
+        $sql = "SELECT r.*, p.title as prompt_title, u.name as user_name, u.email as user_email 
+                FROM prompt_results r 
+                LEFT JOIN prompts p ON r.prompt_id = p.id 
+                LEFT JOIN users u ON r.user_id = u.id 
+                {$whereClause} 
+                ORDER BY r.created_at DESC 
+                LIMIT {$perPage} OFFSET {$offset}";
+        $items = $this->db->fetchAll($sql, $params);
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'total_pages' => (int) ceil($total / $perPage),
+        ];
+    }
+
+    public function findWithDetails(int $id): ?array
+    {
+        $sql = "SELECT r.*, p.title as prompt_title, p.prompt_body, u.name as user_name, u.email as user_email,
+                       a.name as reviewer_name 
+                FROM prompt_results r 
+                LEFT JOIN prompts p ON r.prompt_id = p.id 
+                LEFT JOIN users u ON r.user_id = u.id 
+                LEFT JOIN admin_users a ON r.approved_by = a.id 
+                WHERE r.id = ?";
+        return $this->db->fetchOne($sql, [$id]);
+    }
+
+    public function approve(int $id, int $adminId): bool
+    {
+        $updated = $this->db->update('prompt_results', [
+            'status' => 'approved',
+            'approved_by' => $adminId,
+            'approved_at' => date('Y-m-d H:i:s'),
+            'rejection_reason' => null,
+        ], 'id = ?', [$id]);
+        return $updated > 0;
+    }
+
+    public function reject(int $id, ?string $reason, int $adminId): bool
+    {
+        $updated = $this->db->update('prompt_results', [
+            'status' => 'rejected',
+            'rejection_reason' => !empty($reason) ? trim($reason) : null,
+            'approved_by' => $adminId,
+            'approved_at' => date('Y-m-d H:i:s'),
+        ], 'id = ?', [$id]);
+        return $updated > 0;
+    }
+
+    public function delete(int $id): bool
+    {
+        $this->db->delete('result_votes', 'result_id = ?', [$id]);
+        $this->db->delete('result_reports', 'result_id = ?', [$id]);
+        return $this->db->delete('prompt_results', 'id = ?', [$id]) > 0;
+    }
+
+    public function countByStatus(string $status): int
+    {
+        return $this->db->count('prompt_results', 'status = ?', [$status]);
+    }
+
+    public function countAll(): int
+    {
+        return $this->db->count('prompt_results');
+    }
 }

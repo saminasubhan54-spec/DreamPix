@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+// Built-in PHP web server: serve static files directly if they exist
+if (php_sapi_name() === 'cli-server') {
+    $url = parse_url($_SERVER['REQUEST_URI'] ?? '');
+    $file = __DIR__ . ($url['path'] ?? '');
+    if (!empty($url['path']) && $url['path'] !== '/' && is_file($file)) {
+        return false;
+    }
+}
+
 require __DIR__ . '/../vendor/autoload.php';
 
 use Dotenv\Dotenv;
@@ -26,15 +35,11 @@ $container = $containerBuilder->build();
 AppFactory::setContainer($container);
 $app = AppFactory::create();
 
-$app->add(new ErrorMiddleware((bool) ($_ENV['APP_DEBUG'] ?? false)));
-
-$app->add(new CorsMiddleware());
-
-$app->add(new SessionMiddleware());
-
 $app->addBodyParsingMiddleware();
-
 $app->addRoutingMiddleware();
+$app->add(new SessionMiddleware());
+$app->add(new CorsMiddleware());
+$app->add(new ErrorMiddleware((bool) ($_ENV['APP_DEBUG'] ?? false)));
 
 ApiRoutes::register($app);
 AdminRoutes::register($app);

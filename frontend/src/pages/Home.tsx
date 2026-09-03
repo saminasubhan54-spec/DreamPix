@@ -34,11 +34,13 @@ const Home: React.FC = () => {
       ]);
 
       if (trendingData.status === 'fulfilled' && trendingData.value.length > 0) {
-        setTrending(trendingData.value);
+        const publicTrending = trendingData.value.filter((p) => !p.user_id);
+        setTrending(publicTrending);
       }
       if (promptsData.status === 'fulfilled' && promptsData.value.items.length > 0) {
-        setFeatured(promptsData.value.items.slice(0, 6));
-        setNewPrompts(promptsData.value.items.slice(0, 8));
+        const publicPrompts = promptsData.value.items.filter((p) => !p.user_id);
+        setFeatured(publicPrompts.slice(0, 6));
+        setNewPrompts(publicPrompts.slice(0, 8));
       }
       if (categoriesData.status === 'fulfilled' && categoriesData.value.items.length > 0) {
         setCategories(categoriesData.value.items);
