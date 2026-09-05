@@ -1,0 +1,5 @@
+Options -Indexes
+RewriteEngine On
+
+# The Slim application's public front controller owns every request.
+RewriteRule ^ backend/public/index.php [END]

@@ -29,7 +29,7 @@ $dotenv = Dotenv::createImmutable(dirname(__DIR__));
 $dotenv->load();
 
 $containerBuilder = new ContainerBuilder();
-$containerBuilder->addDefinitions(dirname(__DIR__) . '/src/Config/dependencies.php');
+$containerBuilder->addDefinitions(dirname(__DIR__) . '/src/Config/Dependencies.php');
 $container = $containerBuilder->build();
 
 AppFactory::setContainer($container);
