@@ -50,8 +50,9 @@ const Login: React.FC = () => {
 
   return (
     <IonPage>
-      <IonContent className="ion-padding" fullscreen>
-        <div className="auth-container">
+      <IonContent className="auth-content" fullscreen>
+        <div className="auth-page-wrapper">
+          <div className="auth-container">
           <div className="auth-hero">
             <div className="auth-brand-logo">
               <div className="auth-logo-glow" />
@@ -148,6 +149,7 @@ const Login: React.FC = () => {
           </div>
 
           <Footer />
+        </div>
         </div>
       </IonContent>
     </IonPage>

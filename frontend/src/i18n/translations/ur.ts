@@ -464,6 +464,7 @@ export const ur = {
     "fillEmailPassword": "براہ کرم ای میل اور پاس ورڈ دونوں درج کریں",
     "passwordTooShort": "پاس ورڈ کم از کم 6 حروف پر مشتمل ہونا چاہیے",
     "showPassword": "پاس ورڈ دکھائیں",
-    "hidePassword": "پاس ورڈ چھپائیں"
+    "hidePassword": "پاس ورڈ چھپائیں",
+    "signInRequired": "اس صفحے تک رسائی کے لیے براہ کرم سائن ان کریں"
   }
 } as const;

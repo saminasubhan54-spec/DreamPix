@@ -3,11 +3,43 @@
  * Styling for Register and Login pages in Prompteo
  */
 
+.auth-content {
+  --background: var(--pd-bg, #0a0e1a);
+  height: 100% !important;
+}
+
+.auth-content::part(scroll) {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100% !important;
+  height: 100% !important;
+}
+
+.auth-page-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100% !important;
+  width: 100% !important;
+  flex: 1 0 auto !important;
+  box-sizing: border-box !important;
+  padding-top: calc(24px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: env(safe-area-inset-left, 0px) !important;
+  padding-right: env(safe-area-inset-right, 0px) !important;
+}
+
 .auth-container {
   max-width: 440px;
-  margin: 16px auto 40px auto;
+  width: 100%;
+  margin: auto !important;
   padding: 0 20px;
   box-sizing: border-box;
+}
+
+.auth-container .app-footer {
+  background: transparent !important;
+  border-top: none !important;
+  padding: 20px 0 8px 0 !important;
 }
 
 .auth-header-bar {
@@ -39,8 +71,8 @@
 
 .auth-hero {
   text-align: center;
-  margin-top: 8px;
-  margin-bottom: 28px;
+  margin-top: 0;
+  margin-bottom: 24px;
   position: relative;
 }
 

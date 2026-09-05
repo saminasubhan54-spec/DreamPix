@@ -78,11 +78,33 @@ const MyPrompts: React.FC = () => {
     }
   };
 
-  if (!authLoading && !user) {
+  if (authLoading) {
     return (
       <IonPage>
         <IonHeader translucent={false} className="my-prompts-header">
-          <IonToolbar color="dark" className="my-prompts-toolbar" style={{ '--background': '#0f1322', boxShadow: 'none' } as React.CSSProperties}>
+          <IonToolbar className="my-prompts-toolbar" style={{ '--background': '#0f1322', boxShadow: 'none' } as React.CSSProperties}>
+            <IonButtons slot="start">
+              <button type="button" className="my-prompts-back-btn" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+                <IonIcon icon={arrowBackOutline} />
+              </button>
+            </IonButtons>
+            <IonTitle style={{ fontSize: '17px', fontWeight: 600, color: '#ffffff' }}>{t('myPrompts.title')}</IonTitle>
+          </IonToolbar>
+        </IonHeader>
+        <IonContent className="my-prompts-content">
+          <div style={{ textAlign: 'center', padding: '100px 0' }}>
+            <IonSpinner name="crescent" color="primary" />
+          </div>
+        </IonContent>
+      </IonPage>
+    );
+  }
+
+  if (!user) {
+    return (
+      <IonPage>
+        <IonHeader translucent={false} className="my-prompts-header">
+          <IonToolbar className="my-prompts-toolbar" style={{ '--background': '#0f1322', boxShadow: 'none' } as React.CSSProperties}>
             <IonButtons slot="start">
               <button type="button" className="my-prompts-back-btn" onClick={() => navigate(-1)} aria-label={t('common.back')}>
                 <IonIcon icon={arrowBackOutline} />

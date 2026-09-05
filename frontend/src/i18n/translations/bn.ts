@@ -464,6 +464,7 @@ export const bn = {
     "fillEmailPassword": "অনুগ্রহ করে ইমেল এবং পাসওয়ার্ড উভয়ই পূরণ করুন",
     "passwordTooShort": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",
     "showPassword": "পাসওয়ার্ড দেখান",
-    "hidePassword": "পাসওয়ার্ড লুকান"
+    "hidePassword": "পাসওয়ার্ড লুকান",
+    "signInRequired": "এই পৃষ্ঠাটি অ্যাক্সেস করতে অনুগ্রহ করে সাইন ইন করুন"
   }
 } as const;

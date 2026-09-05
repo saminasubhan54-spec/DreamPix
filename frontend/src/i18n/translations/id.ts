@@ -464,6 +464,7 @@ export const id = {
     "fillEmailPassword": "Harap isi email dan kata sandi",
     "passwordTooShort": "Kata sandi harus terdiri dari minimal 6 karakter",
     "showPassword": "Tampilkan kata sandi",
-    "hidePassword": "Sembunyikan kata sandi"
+    "hidePassword": "Sembunyikan kata sandi",
+    "signInRequired": "Silakan masuk untuk mengakses halaman ini"
   }
 } as const;

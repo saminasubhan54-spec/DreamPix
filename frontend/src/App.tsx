@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { RouterProvider, createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   IonApp,
   IonIcon,
@@ -8,10 +10,11 @@ import {
   IonTabBar,
   IonTabButton,
   IonTabs,
+  IonToast,
   setupIonicReact
 } from '@ionic/react';
 
-import { home, apps, heart, createOutline, person } from 'ionicons/icons';
+import { home, apps, heart, createOutline, person, lockClosedOutline } from 'ionicons/icons';
 
 import '@ionic/react/css/core.css';
 import '@ionic/react/css/normalize.css';
@@ -67,9 +70,25 @@ const TabLayout: React.FC = () => {
   const pathname = location.pathname;
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [showAuthToast, setShowAuthToast] = useState(false);
+
+  const triggerAuthToast = useCallback(() => {
+    setShowAuthToast(false);
+    setTimeout(() => {
+      setShowAuthToast(true);
+    }, 40);
+  }, []);
+
+  useEffect(() => {
+    if (location.state?.authRequired) {
+      triggerAuthToast();
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state, triggerAuthToast]);
 
   const handleTabClick = (path: string, requiresAuth: boolean) => {
     if (requiresAuth && !user) {
+      triggerAuthToast();
       navigate('/login');
     } else {
       navigate(path);
@@ -103,6 +122,15 @@ const TabLayout: React.FC = () => {
           <IonLabel>{t('nav.profile')}</IonLabel>
         </IonTabButton>
       </IonTabBar>
+
+      <IonToast
+        isOpen={showAuthToast}
+        message={t('auth.signInRequired')}
+        position="top"
+        duration={3000}
+        onDidDismiss={() => setShowAuthToast(false)}
+        icon={lockClosedOutline}
+      />
     </div>
   );
 };
@@ -147,6 +175,14 @@ const router = createBrowserRouter([
 });
 
 const App: React.FC = () => {
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+      StatusBar.setBackgroundColor({ color: '#0a0e1a' }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+    }
+  }, []);
+
   return (
     <IonApp>
       <I18nProvider>

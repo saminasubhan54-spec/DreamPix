@@ -86,7 +86,7 @@ const PromptDetail: React.FC = () => {
   };
 
   const [results, setResults] = useState<PromptResult[]>([]);
-
+  const [resultsLoading, setResultsLoading] = useState(true);
 
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
@@ -107,11 +107,14 @@ const PromptDetail: React.FC = () => {
   }, [promptId]);
 
   const loadResults = useCallback(async () => {
+    setResultsLoading(true);
     try {
       const data = await resultsApi.getByPromptId(promptId);
       setResults(Array.isArray(data) ? data : []);
     } catch {
       setResults([]);
+    } finally {
+      setResultsLoading(false);
     }
   }, [promptId]);
 
@@ -295,7 +298,7 @@ const PromptDetail: React.FC = () => {
   return (
     <IonPage>
       <IonHeader translucent={false} className="detail-ion-header">
-        <IonToolbar color="dark" className="detail-toolbar" style={({ '--background': '#0f1322', boxShadow: 'none' } as Record<string, string>)}>
+        <IonToolbar className="detail-toolbar" style={({ '--background': 'var(--pd-bg, #0a0e1a)', boxShadow: 'none' } as Record<string, string>)}>
           <IonButtons slot="start">
             <button type="button" className="detail-back-btn" onClick={handleBack} aria-label={t('common.back')} style={{ color: '#94a3b8' }}>
               <IonIcon icon={arrowBackOutline} />
@@ -331,7 +334,9 @@ const PromptDetail: React.FC = () => {
 
       <IonContent className="prompt-detail-content">
         {!prompt ? (
-          <LoadingSkeleton />
+          <div style={{ textAlign: 'center', padding: '100px 0' }}>
+            <IonSpinner name="crescent" color="primary" />
+          </div>
         ) : (
         <div className="prompt-detail-container">
             <h1 className="prompt-detail-top-title">{prompt.title}</h1>
@@ -533,7 +538,11 @@ const PromptDetail: React.FC = () => {
                 )}
               </div>
 
-              {results.length > 0 ? (
+              {resultsLoading ? (
+                <div style={{ textAlign: 'center', padding: '24px 0' }}>
+                  <IonSpinner name="crescent" color="primary" />
+                </div>
+              ) : results.length > 0 ? (
                 <div className="result-gallery-grid">
                   {results.map((rawResult) => {
                     const result = translateResult(rawResult, language, t);

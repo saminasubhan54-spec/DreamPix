@@ -464,6 +464,7 @@ export const ar = {
     "fillEmailPassword": "يرجى ملء البريد الإلكتروني وكلمة المرور معاً",
     "passwordTooShort": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
     "showPassword": "إظهار كلمة المرور",
-    "hidePassword": "إخفاء كلمة المرور"
+    "hidePassword": "إخفاء كلمة المرور",
+    "signInRequired": "يرجى تسجيل الدخول للوصول إلى هذه الصفحة"
   }
 } as const;

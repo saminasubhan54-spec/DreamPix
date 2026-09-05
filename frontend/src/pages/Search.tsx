@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   IonPage, IonContent, IonSearchbar, IonList, IonItem, IonLabel,
-  IonIcon, IonBackButton, IonButtons, IonHeader, IonToolbar, IonTitle
+  IonIcon, IonBackButton, IonButtons, IonHeader, IonToolbar, IonTitle,
+  IonSpinner
 } from '@ionic/react';
 import { timeOutline, arrowBackOutline } from 'ionicons/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -23,10 +24,11 @@ const Search: React.FC = () => {
   const [results, setResults] = useState<Prompt[]>([]);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [searched, setSearched] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const performSearch = useCallback(async (searchQuery: string) => {
     if (!searchQuery.trim()) return;
-    setSearched(true);
+    setLoading(true);
 
     try {
       const data = await promptsApi.search(searchQuery.trim());
@@ -35,11 +37,15 @@ const Search: React.FC = () => {
       } else {
         setResults([]);
       }
+      setSearched(true);
       await appStorage.addRecentSearch(searchQuery.trim());
       const updated = await appStorage.getRecentSearches();
       setRecentSearches(updated);
     } catch {
       setResults([]);
+      setSearched(true);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -135,7 +141,11 @@ const Search: React.FC = () => {
             </div>
           )}
 
-          {searched && results.length > 0 ? (
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '60px 0' }}>
+              <IonSpinner name="crescent" color="primary" />
+            </div>
+          ) : searched && results.length > 0 ? (
             <div className="search-results">
               <p className="search-results-count">
                 {t(results.length === 1 ? 'search.resultCount' : 'search.resultCountPlural', { count: results.length })}

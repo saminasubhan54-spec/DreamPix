@@ -75,7 +75,7 @@ const ImageToPrompt: React.FC = () => {
   return (
     <IonPage>
       <IonHeader translucent={false}>
-        <IonToolbar color="dark" style={({ '--background': '#0f172a', boxShadow: 'none' } as Record<string, string>)}>
+        <IonToolbar style={({ '--background': '#0f172a', boxShadow: 'none' } as Record<string, string>)}>
           <IonButtons slot="start">
             <button type="button" className="detail-back-btn" onClick={handleBack} aria-label={t('common.back')} style={{ color: '#94a3b8' }}>
               <IonIcon icon={arrowBackOutline} />

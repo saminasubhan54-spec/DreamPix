@@ -4,7 +4,7 @@
 }
 
 .privacy-container {
-  padding: var(--pd-page-padding) 0 80px;
+  padding: calc(var(--pd-page-padding) + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) 80px env(safe-area-inset-left, 0px);
 }
 
 .privacy-header-bar {

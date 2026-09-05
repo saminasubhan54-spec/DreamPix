@@ -1,4 +1,15 @@
 :root {
+  /* ── Safe Area Insets ── */
+  --pd-safe-area-top: env(safe-area-inset-top, 0px);
+  --pd-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --pd-safe-area-left: env(safe-area-inset-left, 0px);
+  --pd-safe-area-right: env(safe-area-inset-right, 0px);
+
+  --ion-safe-area-top: env(safe-area-inset-top, 0px);
+  --ion-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --ion-safe-area-left: env(safe-area-inset-left, 0px);
+  --ion-safe-area-right: env(safe-area-inset-right, 0px);
+
   /* ── Brand Colors ── */
   --ion-color-primary: #6366f1;
   --ion-color-primary-rgb: 99, 102, 241;
@@ -23,6 +34,12 @@
   --ion-color-medium: #94a3b8;
   --ion-color-medium-rgb: 148, 163, 184;
   --ion-color-light: #1e293b;
+  --ion-color-dark: #0f1322;
+  --ion-color-dark-rgb: 15, 19, 34;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0d111e;
+  --ion-color-dark-tint: #272b38;
 
   /* ── Backgrounds ── */
   --ion-background-color: #0a0e1a;
@@ -331,9 +348,28 @@ ion-alert {
   border-radius: 4px;
 }
 
-/* ── Safe Area Support ── */
-.ion-page {
-  padding-bottom: env(safe-area-inset-bottom, 0);
+/* ── Safe Area Support & Helpers ── */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px) !important;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+}
+
+.safe-area-left {
+  padding-left: env(safe-area-inset-left, 0px) !important;
+}
+
+.safe-area-right {
+  padding-right: env(safe-area-inset-right, 0px) !important;
+}
+
+.safe-area-padding {
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  padding-left: env(safe-area-inset-left, 0px) !important;
+  padding-right: env(safe-area-inset-right, 0px) !important;
 }
 
 /* ── Focus Visible ── */

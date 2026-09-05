@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { IonPage, IonContent, IonButtons, IonHeader, IonToolbar, IonLabel, IonIcon, IonTitle } from '@ionic/react';
+import { IonPage, IonContent, IonButtons, IonHeader, IonToolbar, IonLabel, IonIcon, IonTitle, IonSpinner } from '@ionic/react';
 import { arrowBackOutline } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 import { promptsApi } from '../api';
@@ -14,13 +14,21 @@ const TrendDrop: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    setLoading(true);
     promptsApi.getTrending()
       .then((data) => {
         if (data && data.length > 0) setPrompts(data.filter((p) => !p.user_id));
+        else setPrompts([]);
       })
-      .catch(() => {});
+      .catch(() => {
+        setPrompts([]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   return (
@@ -43,9 +51,13 @@ const TrendDrop: React.FC = () => {
             <p className="trend-drop-subtitle">{t('trendDrop.subtitle')}</p>
           </div>
 
-          <div className="prompt-grid">
-            {prompts.length > 0 ? (
-              prompts.map((prompt) => (
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '60px 0' }}>
+              <IonSpinner name="crescent" color="primary" />
+            </div>
+          ) : prompts.length > 0 ? (
+            <div className="prompt-grid">
+              {prompts.map((prompt) => (
                 <PromptCard
                   key={prompt.id}
                   prompt={prompt}
@@ -53,11 +65,11 @@ const TrendDrop: React.FC = () => {
                   variant="trending"
                   showTrendingBadge
                 />
-              ))
-            ) : (
-              <EmptyState type="no-data" />
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState type="no-data" />
+          )}
 
           <Footer />
           <div className="trend-drop-bottom-spacer" />

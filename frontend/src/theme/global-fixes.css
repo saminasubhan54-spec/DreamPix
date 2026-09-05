@@ -34,6 +34,17 @@ ion-app {
   overflow: hidden !important;
 }
 
+:root {
+  --ion-safe-area-top: env(safe-area-inset-top, 0px) !important;
+  --ion-safe-area-bottom: env(safe-area-inset-bottom, 0px) !important;
+  --ion-safe-area-left: env(safe-area-inset-left, 0px) !important;
+  --ion-safe-area-right: env(safe-area-inset-right, 0px) !important;
+  --pd-safe-area-top: env(safe-area-inset-top, 0px) !important;
+  --pd-safe-area-bottom: env(safe-area-inset-bottom, 0px) !important;
+  --pd-safe-area-left: env(safe-area-inset-left, 0px) !important;
+  --pd-safe-area-right: env(safe-area-inset-right, 0px) !important;
+}
+
 ion-tabs,
 .ion-tabs-layout {
   position: relative !important;
@@ -52,7 +63,7 @@ ion-router-outlet,
   position: relative !important;
   display: block !important;
   width: 100% !important;
-  height: calc(100% - 56px) !important;
+  height: calc(100% - 56px - env(safe-area-inset-bottom, 0px)) !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
   overflow-y: auto !important;
@@ -60,6 +71,8 @@ ion-router-outlet,
   -webkit-overflow-scrolling: touch !important;
   contain: none !important;
   padding-bottom: 0 !important;
+  padding-left: env(safe-area-inset-left, 0px) !important;
+  padding-right: env(safe-area-inset-right, 0px) !important;
 }
 
 .ion-page,
@@ -99,6 +112,10 @@ ion-content::part(background) {
   background: var(--pd-bg, #0a0e1a) !important;
 }
 
+ion-refresher {
+  top: env(safe-area-inset-top, 0px) !important;
+}
+
 ion-tab-bar,
 .custom-tab-bar {
   position: fixed !important;
@@ -107,9 +124,13 @@ ion-tab-bar,
   bottom: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
-  height: 56px !important;
-  min-height: 56px !important;
-  max-height: 56px !important;
+  height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  padding-left: env(safe-area-inset-left, 0px) !important;
+  padding-right: env(safe-area-inset-right, 0px) !important;
+  box-sizing: border-box !important;
   z-index: 9999 !important;
   background: var(--ion-tab-bar-background, #0f1322) !important;
   border-top: 1px solid var(--pd-border, rgba(148, 163, 184, 0.1)) !important;
@@ -123,6 +144,29 @@ ion-tab-bar,
 ion-header {
   position: relative !important;
   z-index: 10 !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  --background: var(--pd-bg, #0a0e1a) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-left: env(safe-area-inset-left, 0px) !important;
+  padding-right: env(safe-area-inset-right, 0px) !important;
+  box-sizing: border-box !important;
+}
+
+ion-header ion-toolbar:first-of-type {
+  padding-top: 0 !important;
+}
+
+ion-toolbar {
+  --background: var(--pd-bg, #0a0e1a) !important;
+  --color: var(--ion-text-color, #f1f5f9) !important;
+  --border-width: 0 !important;
+  --border-color: transparent !important;
+  --box-shadow: none !important;
+}
+
+ion-toolbar::part(background) {
+  background: var(--pd-bg, #0a0e1a) !important;
+  border: none !important;
 }
 
 /* Alert Component Styling */

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { IonPage, IonContent, IonRefresher, IonRefresherContent } from '@ionic/react';
+import { IonPage, IonContent, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/react';
 import { useNavigate } from 'react-router-dom';
 import { categoriesApi } from '../api';
 import { Category } from '../types';
@@ -13,15 +13,21 @@ const Categories: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   const loadCategories = useCallback(async () => {
+    setLoading(true);
     try {
       const data = await categoriesApi.getAll(1, 50);
       if (data && data.items && data.items.length > 0) {
         setCategories(data.items);
+      } else {
+        setCategories([]);
       }
     } catch {
-      // silent
+      setCategories([]);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -51,23 +57,27 @@ const Categories: React.FC = () => {
             <p className="categories-subtitle">{t('categories.subtitle')}</p>
           </div>
 
-          <div className="categories-grid">
-            {categories.length > 0 ? (
-              categories.map((category) => (
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '60px 0' }}>
+              <IonSpinner name="crescent" color="primary" />
+            </div>
+          ) : categories.length > 0 ? (
+            <div className="categories-grid">
+              {categories.map((category) => (
                 <CategoryCard
                   key={category.id}
                   category={category}
                   onClick={() => handleCategoryClick(category.id)}
                 />
-              ))
-            ) : (
-              <EmptyState
-                type="no-data"
-                actionLabel={t('common.seeAll')}
-                onAction={() => navigate('/home')}
-              />
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              type="no-data"
+              actionLabel={t('common.seeAll')}
+              onAction={() => navigate('/home')}
+            />
+          )}
 
           <Footer />
           <div className="categories-bottom-spacer" />

@@ -3,8 +3,7 @@
 }
 
 .favourites-container {
-  padding: var(--pd-content-padding);
-  padding-bottom: 80px;
+  padding: calc(var(--pd-content-padding) + env(safe-area-inset-top, 0px)) calc(var(--pd-content-padding) + env(safe-area-inset-right, 0px)) 80px calc(var(--pd-content-padding) + env(safe-area-inset-left, 0px));
 }
 
 .favourites-header {

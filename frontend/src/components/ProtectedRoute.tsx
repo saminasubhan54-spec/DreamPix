@@ -8,7 +8,7 @@ const ProtectedRoute: React.FC = () => {
   if (loading) return null;
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ authRequired: true }} replace />;
   }
 
   return <Outlet />;

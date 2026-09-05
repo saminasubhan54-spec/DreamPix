@@ -12,7 +12,8 @@
   --background: #0a0a0a;
   --padding-start: 12px;
   --padding-end: 16px;
-  height: 56px;
+  min-height: 56px;
+  height: auto;
   display: flex;
   align-items: center;
   gap: 16px;

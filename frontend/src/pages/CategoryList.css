@@ -4,7 +4,7 @@
 }
 
 .category-list-container {
-  padding: var(--pd-page-padding) 0 80px;
+  padding: calc(var(--pd-page-padding) + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) 80px env(safe-area-inset-left, 0px);
 }
 
 .category-list-header {
@@ -74,22 +74,42 @@
 .category-filter {
   --background: var(--pd-surface);
   --indicator-background: var(--pd-accent);
+  --indicator-color: var(--pd-accent);
   --color: var(--pd-text-muted);
   --color-checked: var(--pd-text-primary);
-  margin: 0 var(--pd-content-padding) var(--pd-content-padding);
+  width: calc(100% - (var(--pd-content-padding) * 2)) !important;
+  max-width: calc(100% - (var(--pd-content-padding) * 2)) !important;
+  margin: 0 auto var(--pd-content-padding) auto !important;
   border-radius: var(--pd-card-radius);
   border: 1px solid rgba(255, 255, 255, 0.05);
   height: 44px;
   overflow: hidden;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
 }
 
 .category-filter ion-segment-button {
   --padding-top: 0;
   --padding-bottom: 0;
+  --padding-start: 4px;
+  --padding-end: 4px;
   font-size: 13px;
   font-weight: 500;
   min-width: 0;
-  flex: 1 1 0;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.category-filter ion-segment-button ion-label {
+  margin: 0 !important;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-align: center;
+  width: 100%;
 }
 
 .category-list-bottom-spacer {

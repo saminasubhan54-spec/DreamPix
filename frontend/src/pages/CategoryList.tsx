@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel,
-  IonRefresher, IonRefresherContent
+  IonRefresher, IonRefresherContent, IonSpinner
 } from '@ionic/react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { categoriesApi, promptsApi } from '../api';
@@ -36,8 +36,10 @@ const CategoryList: React.FC = () => {
   const [category, setCategory] = useState<Category | null>(null);
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [filter, setFilter] = useState<string>('new');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const loadData = useCallback(async () => {
+    setLoading(true);
     try {
       const [catData, promptsData] = await Promise.allSettled([
         categoriesApi.getById(categoryId),
@@ -52,6 +54,8 @@ const CategoryList: React.FC = () => {
       }
     } catch {
       setPrompts([]);
+    } finally {
+      setLoading(false);
     }
   }, [categoryId, filter]);
 
@@ -107,9 +111,13 @@ const CategoryList: React.FC = () => {
             </IonSegmentButton>
           </IonSegment>
 
-          <div className="prompt-grid">
-            {prompts.length > 0 ? (
-              prompts.map((prompt) => (
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '60px 0' }}>
+              <IonSpinner name="crescent" color="primary" />
+            </div>
+          ) : prompts.length > 0 ? (
+            <div className="prompt-grid">
+              {prompts.map((prompt) => (
                 <PromptCard
                   key={prompt.id}
                   prompt={prompt}
@@ -117,11 +125,11 @@ const CategoryList: React.FC = () => {
                   onToggleFavourite={toggleFavourite}
                   onClick={() => navigate(`/prompt/${prompt.id}`)}
                 />
-              ))
-            ) : (
-              <EmptyState type="no-prompts" />
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState type="no-prompts" />
+          )}
 
           <Footer />
           <div className="category-list-bottom-spacer" />

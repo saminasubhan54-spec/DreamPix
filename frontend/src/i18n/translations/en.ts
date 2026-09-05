@@ -454,7 +454,8 @@ export const en = {
     "fillEmailPassword": "Please fill in both email and password",
     "passwordTooShort": "Password must be at least 6 characters",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "signInRequired": "Please sign in to access this page"
   },
   "editProfile": {
     "username": "Username",

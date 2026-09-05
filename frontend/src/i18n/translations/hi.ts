@@ -464,6 +464,7 @@ export const hi = {
     "fillEmailPassword": "कृपया ईमेल और पासवर्ड दोनों भरें",
     "passwordTooShort": "पासवर्ड कम से कम 6 वर्णों का होना चाहिए",
     "showPassword": "पासवर्ड दिखाएं",
-    "hidePassword": "पासवर्ड छिपाएं"
+    "hidePassword": "पासवर्ड छिपाएं",
+    "signInRequired": "इस पेज तक पहुँचने के लिए कृपया साइन इन करें"
   }
 } as const;

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Prompteo</string>
+    <string name="title_activity_main">Prompteo: AI Photo Prompts</string>
+    <string name="package_name">com.prompteo.app</string>
+    <string name="custom_url_scheme">com.prompteo.app</string>
+</resources>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { IonPage, IonContent } from '@ionic/react';
+import { IonPage, IonContent, IonSpinner } from '@ionic/react';
 import { useNavigate } from 'react-router-dom';
 import { useFavourites } from '../hooks/useFavourites';
 import { promptsApi } from '../api';
@@ -16,9 +16,15 @@ const Favourites: React.FC = () => {
   const { t } = useTranslation();
 
   const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [loading, setLoading] = useState<boolean>(() => favourites.length > 0);
 
   const loadFavourites = useCallback(async () => {
-    if (favourites.length === 0) return;
+    if (favourites.length === 0) {
+      setPrompts([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     try {
       const results = await Promise.allSettled(
         favourites.map((id) => promptsApi.getById(id))
@@ -30,6 +36,8 @@ const Favourites: React.FC = () => {
       else setPrompts([]);
     } catch {
       setPrompts([]);
+    } finally {
+      setLoading(false);
     }
   }, [favourites]);
 
@@ -50,7 +58,11 @@ const Favourites: React.FC = () => {
             </p>
           </div>
 
-          {prompts.length > 0 ? (
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '60px 0' }}>
+              <IonSpinner name="crescent" color="primary" />
+            </div>
+          ) : prompts.length > 0 ? (
             <div className="prompt-grid">
               {prompts.map((prompt) => (
                 <PromptCard

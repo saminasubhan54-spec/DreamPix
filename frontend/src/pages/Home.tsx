@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   IonPage, IonContent, IonRefresher, IonRefresherContent,
-  IonIcon
+  IonIcon, IonSpinner
 } from '@ionic/react';
 import { search, personOutline, arrowForward } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,7 @@ import { useTranslation } from '../i18n/context';
 import PromptCard from '../components/PromptCard';
 import CategoryCard from '../components/CategoryCard';
 import SectionHeader from '../components/SectionHeader';
+import EmptyState from '../components/EmptyState';
 import Footer from '../components/Footer';
 import './Home.css';
 
@@ -23,8 +24,10 @@ const Home: React.FC = () => {
   const [featured, setFeatured] = useState<Prompt[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [newPrompts, setNewPrompts] = useState<Prompt[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (isSilent = false) => {
+    if (!isSilent) setLoading(true);
     try {
       const [trendingData, promptsData, categoriesData] = await Promise.allSettled([
         promptsApi.getTrending(),
@@ -34,16 +37,25 @@ const Home: React.FC = () => {
 
       if (trendingData.status === 'fulfilled' && trendingData.value.length > 0) {
         setTrending(trendingData.value);
+      } else {
+        setTrending([]);
       }
       if (promptsData.status === 'fulfilled' && promptsData.value.items.length > 0) {
         setFeatured(promptsData.value.items.slice(0, 6));
         setNewPrompts(promptsData.value.items.slice(0, 8));
+      } else {
+        setFeatured([]);
+        setNewPrompts([]);
       }
       if (categoriesData.status === 'fulfilled' && categoriesData.value.items.length > 0) {
         setCategories(categoriesData.value.items);
+      } else {
+        setCategories([]);
       }
     } catch {
       // silent
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -52,7 +64,7 @@ const Home: React.FC = () => {
   }, [loadData]);
 
   const handleRefresh = async (e: CustomEvent) => {
-    await loadData();
+    await loadData(true);
     (e.target as HTMLIonRefresherElement).complete();
   };
 
@@ -104,93 +116,110 @@ const Home: React.FC = () => {
             </button>
           </div>
 
-          {/* Trending This Week */}
-          {trending.length > 0 && (
-          <div className="home-section">
-            <SectionHeader
-              title={t('home.trendingThisWeek')}
-              subtitle={t('home.hotPromptsSubtitle')}
-              actionLabel={t('common.seeAll')}
-              onAction={() => navigate('/trending')}
-            />
-            <div className="trending-scroll">
-              <div className="trending-scroll-inner">
-                {trending.map((prompt) => (
-                  <PromptCard
-                    key={prompt.id}
-                    prompt={prompt}
-                    isFavourited={isFavourited(prompt.id)}
-                    onToggleFavourite={toggleFavourite}
-                    onClick={() => handlePromptClick(prompt.id)}
-                    variant="trending"
-                    showTrendingBadge
-                  />
-                ))}
+          {/* Loading / Sections */}
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '80px 0' }}>
+              <IonSpinner name="crescent" color="primary" />
+            </div>
+          ) : (
+            <>
+              {/* Trending This Week */}
+              {trending.length > 0 && (
+              <div className="home-section">
+                <SectionHeader
+                  title={t('home.trendingThisWeek')}
+                  subtitle={t('home.hotPromptsSubtitle')}
+                  actionLabel={t('common.seeAll')}
+                  onAction={() => navigate('/trending')}
+                />
+                <div className="trending-scroll">
+                  <div className="trending-scroll-inner">
+                    {trending.map((prompt) => (
+                      <PromptCard
+                        key={prompt.id}
+                        prompt={prompt}
+                        isFavourited={isFavourited(prompt.id)}
+                        onToggleFavourite={toggleFavourite}
+                        onClick={() => handlePromptClick(prompt.id)}
+                        variant="trending"
+                        showTrendingBadge
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          )}
+              )}
 
-          {/* Featured Prompts */}
-          {featured.length > 0 && (
-          <div className="home-section">
-            <SectionHeader title={t('home.featuredPrompts')} subtitle={t('home.featuredSubtitle')} />
-            <div className="prompt-grid">
-              {featured.map((prompt) => (
-                <PromptCard
-                  key={prompt.id}
-                  prompt={prompt}
-                  isFavourited={isFavourited(prompt.id)}
-                  onToggleFavourite={toggleFavourite}
-                  onClick={() => handlePromptClick(prompt.id)}
-                />
-              ))}
-            </div>
-          </div>
-          )}
+              {/* Featured Prompts */}
+              {featured.length > 0 && (
+              <div className="home-section">
+                <SectionHeader title={t('home.featuredPrompts')} subtitle={t('home.featuredSubtitle')} />
+                <div className="prompt-grid">
+                  {featured.map((prompt) => (
+                    <PromptCard
+                      key={prompt.id}
+                      prompt={prompt}
+                      isFavourited={isFavourited(prompt.id)}
+                      onToggleFavourite={toggleFavourite}
+                      onClick={() => handlePromptClick(prompt.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+              )}
 
-          {/* Popular Categories */}
-          {categories.length > 0 && (
-          <div className="home-section">
-            <SectionHeader
-              title={t('home.categories')}
-              actionLabel={t('common.seeAll')}
-              onAction={() => navigate('/categories')}
-            />
-            <div className="home-categories-grid">
-              {categories.slice(0, 3).map((category) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                  onClick={() => handleCategoryClick(category.id)}
-                  variant="grid"
+              {/* Popular Categories */}
+              {categories.length > 0 && (
+              <div className="home-section">
+                <SectionHeader
+                  title={t('home.categories')}
+                  actionLabel={t('common.seeAll')}
+                  onAction={() => navigate('/categories')}
                 />
-              ))}
-            </div>
-          </div>
-          )}
+                <div className="home-categories-grid">
+                  {categories.slice(0, 3).map((category) => (
+                    <CategoryCard
+                      key={category.id}
+                      category={category}
+                      onClick={() => handleCategoryClick(category.id)}
+                      variant="grid"
+                    />
+                  ))}
+                </div>
+              </div>
+              )}
 
-          {/* New Prompts */}
-          {newPrompts.length > 0 && (
-          <div className="home-section">
-            <SectionHeader
-              title={t('home.newPrompts')}
-              subtitle={t('home.newPromptsSubtitle')}
-              actionLabel={t('common.seeAll')}
-              onAction={() => navigate('/categories')}
-            />
-            <div className="prompt-grid">
-              {newPrompts.map((prompt) => (
-                <PromptCard
-                  key={prompt.id}
-                  prompt={prompt}
-                  isFavourited={isFavourited(prompt.id)}
-                  onToggleFavourite={toggleFavourite}
-                  onClick={() => handlePromptClick(prompt.id)}
+              {/* New Prompts */}
+              {newPrompts.length > 0 && (
+              <div className="home-section">
+                <SectionHeader
+                  title={t('home.newPrompts')}
+                  subtitle={t('home.newPromptsSubtitle')}
+                  actionLabel={t('common.seeAll')}
+                  onAction={() => navigate('/categories')}
                 />
-              ))}
-            </div>
-          </div>
+                <div className="prompt-grid">
+                  {newPrompts.map((prompt) => (
+                    <PromptCard
+                      key={prompt.id}
+                      prompt={prompt}
+                      isFavourited={isFavourited(prompt.id)}
+                      onToggleFavourite={toggleFavourite}
+                      onClick={() => handlePromptClick(prompt.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+              )}
+
+              {trending.length === 0 && featured.length === 0 && newPrompts.length === 0 && categories.length === 0 && (
+                <EmptyState
+                  type="no-data"
+                  actionLabel={t('common.refresh') || 'Refresh'}
+                  onAction={() => loadData()}
+                />
+              )}
+            </>
           )}
 
           <Footer />

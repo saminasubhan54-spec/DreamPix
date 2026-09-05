@@ -24,15 +24,27 @@
    Header — Dark bar, clearly visible
    ═══════════════════════════════════════════════════════ */
 .detail-ion-header {
-  --background: #0f1322 !important;
+  --background: var(--pd-bg, #0a0e1a) !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  border: none !important;
 }
 
 .detail-toolbar {
   --min-height: 56px;
   --padding-start: 16px;
   --padding-end: 16px;
-  background: #0f1322 !important;
+  --background: var(--pd-bg, #0a0e1a) !important;
+  --color: #f1f5f9 !important;
+  --border-width: 0 !important;
+  --border-color: transparent !important;
+  --box-shadow: none !important;
+  background: var(--pd-bg, #0a0e1a) !important;
   border-bottom: none !important;
+}
+
+.detail-toolbar::part(background) {
+  background: var(--pd-bg, #0a0e1a) !important;
+  border: none !important;
 }
 
 .detail-back-btn,
@@ -81,7 +93,8 @@
 }
 
 ion-header .detail-toolbar {
-  background: #0f1322 !important;
+  background: var(--pd-bg, #0a0e1a) !important;
+  --background: var(--pd-bg, #0a0e1a) !important;
   --box-shadow: none !important;
 }
 
@@ -689,7 +702,7 @@ ion-buttons[slot="end"] {
 .prompt-detail-footer {
   --background: #0f1322;
   border-top: 1px solid rgba(148, 163, 184, 0.08);
-  --min-height: 64px;
+  --min-height: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 .prompt-detail-bottom-nav {
@@ -697,8 +710,11 @@ ion-buttons[slot="end"] {
   display: flex;
   justify-content: space-around;
   align-items: center;
-  height: 64px;
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  box-sizing: border-box;
 }
 
 .bottom-nav-btn {

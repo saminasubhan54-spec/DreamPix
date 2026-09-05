@@ -3,7 +3,7 @@
 }
 
 .profile-container {
-  padding: 0 var(--pd-page-padding) 80px;
+  padding: env(safe-area-inset-top, 0px) calc(var(--pd-page-padding) + env(safe-area-inset-right, 0px)) 80px calc(var(--pd-page-padding) + env(safe-area-inset-left, 0px));
 }
 
 .profile-header {

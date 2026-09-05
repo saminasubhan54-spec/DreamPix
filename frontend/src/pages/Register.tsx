@@ -62,8 +62,9 @@ const Register: React.FC = () => {
 
   return (
     <IonPage>
-      <IonContent className="ion-padding" fullscreen>
-        <div className="auth-container">
+      <IonContent className="auth-content" fullscreen>
+        <div className="auth-page-wrapper">
+          <div className="auth-container">
           <div className="auth-header-bar">
             <button
               type="button"
@@ -208,6 +209,7 @@ const Register: React.FC = () => {
           </div>
 
           <Footer />
+        </div>
         </div>
       </IonContent>
     </IonPage>

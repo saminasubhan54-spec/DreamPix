@@ -217,7 +217,7 @@ const SubmitPrompt: React.FC = () => {
     }
   };
 
-  if (initialLoading) {
+  if (initialLoading || authLoading) {
     return (
       <IonPage>
         <IonContent className="submit-content" fullscreen>
@@ -229,7 +229,7 @@ const SubmitPrompt: React.FC = () => {
     );
   }
 
-  if (!authLoading && !user) {
+  if (!user) {
     return (
       <IonPage>
         <IonContent className="submit-content" fullscreen>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   IonPage, IonContent, IonList, IonItem, IonLabel, IonIcon,
-  IonNote, IonToggle, IonAlert, IonButton
+  IonNote, IonToggle, IonAlert, IonButton, IonSpinner
 } from '@ionic/react';
 import {
   personOutline, settingsOutline, heartOutline, documentTextOutline,
@@ -22,7 +22,7 @@ const Profile: React.FC = () => {
   const navigate = useNavigate();
   const { favourites } = useFavourites();
   const { t, language } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
   const [selectedTool, setSelectedTool] = useState('chatgpt');
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [promptsCount, setPromptsCount] = useState<number>(0);
@@ -77,6 +77,18 @@ const Profile: React.FC = () => {
 
   const displayName = user?.name || t('profile.guestUser');
   const displayBio = user?.bio || (user ? t('profile.bioDefault') : t('profile.guestSubtitle'));
+  if (authLoading) {
+    return (
+      <IonPage>
+        <IonContent className="profile-content" fullscreen>
+          <div style={{ textAlign: 'center', padding: '100px 0' }}>
+            <IonSpinner name="crescent" color="primary" />
+          </div>
+        </IonContent>
+      </IonPage>
+    );
+  }
+
   const displayAvatar = user?.name ? user.name.charAt(0).toUpperCase() : 'G';
 
   return (
