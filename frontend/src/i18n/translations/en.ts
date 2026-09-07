@@ -369,9 +369,14 @@ export const en = {
     "bn": "Bengali"
   },
   "categoryNames": {
+    "love-couple": "Love & Couple",
+    "girls": "Girls",
+    "boys": "Boys",
+    "cars": "Cars",
+    "video-prompts": "Video Prompts",
     "realistic-portraits": "Realistic Portraits",
     "cinematic-photography": "Cinematic Photography",
-    "couple-romantic": "Couple & Romantic",
+    "couple-romantic": "Love & Couple",
     "profile-pictures": "Profile Pictures",
     "professional-headshots": "Professional Headshots",
     "fashion-editorial": "Fashion & Editorial",
@@ -393,6 +398,11 @@ export const en = {
     "creative": "Creative"
   },
   "categoryDescriptions": {
+    "love-couple": "Romantic couple, wedding, and aesthetic love photography prompts",
+    "girls": "Aesthetic portraits and fashion photography prompts for women & girls",
+    "boys": "Moody street style and handsome portrait prompts for men & boys",
+    "cars": "Hypercars, vintage automobiles, and cinematic vehicle rolling prompts",
+    "video-prompts": "Dynamic AI video generation prompts for Runway, Luma, and Sora",
     "profile-pictures": "Social media profile picture prompts",
     "logos-branding": "Logo design and branding visual prompts",
     "realistic-portraits": "High quality realistic portrait photography prompts",

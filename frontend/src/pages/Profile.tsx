@@ -1,19 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
   IonPage, IonContent, IonList, IonItem, IonLabel, IonIcon,
-  IonNote, IonToggle, IonAlert, IonButton, IonSpinner
+  IonNote, IonAlert, IonButton, IonSpinner
 } from '@ionic/react';
 import {
   personOutline, settingsOutline, heartOutline, documentTextOutline,
   informationCircleOutline, shieldCheckmarkOutline, logOutOutline,
-  createOutline, colorPaletteOutline, notificationsOutline,
-  languageOutline, trashOutline, logInOutline, personAddOutline
+  createOutline, trashOutline, logInOutline, personAddOutline
 } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 import { useFavourites } from '../hooks/useFavourites';
 import { appStorage } from '../utils/storage';
 import { promptsApi } from '../api';
-import { useTranslation, LANGUAGES } from '../i18n/context';
+import { useTranslation } from '../i18n/context';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
 import './Profile.css';
@@ -21,9 +20,8 @@ import './Profile.css';
 const Profile: React.FC = () => {
   const navigate = useNavigate();
   const { favourites } = useFavourites();
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const { user, logout, loading: authLoading } = useAuth();
-  const [selectedTool, setSelectedTool] = useState('chatgpt');
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [promptsCount, setPromptsCount] = useState<number>(0);
   const [publishedCount, setPublishedCount] = useState<number>(0);
@@ -54,22 +52,6 @@ const Profile: React.FC = () => {
       navigate('/home');
     }
   };
-
-  useEffect(() => {
-    appStorage.getSelectedTool().then(setSelectedTool);
-  }, []);
-
-  const getToolName = (tool: string) => {
-    const val = t(`aiTool.${tool}`);
-    if (val && val !== `aiTool.${tool}`) return val;
-    const names: Record<string, string> = {
-      chatgpt: 'ChatGPT', gemini: 'Gemini', grok: 'Grok',
-      midjourney: 'Midjourney', flux: 'Flux', other: 'Other',
-    };
-    return names[tool] || tool;
-  };
-
-  const currentLangName = t(`language.${language}`) || LANGUAGES.find((l) => l.code === language)?.nativeName || 'English';
 
   const handleHandle = (name: string) => {
     return '@' + (name || 'user').toLowerCase().replace(/\s+/g, '');
@@ -173,24 +155,9 @@ const Profile: React.FC = () => {
           <div className="profile-section">
             <h3 className="profile-section-title">{t('profile.settings')}</h3>
             <IonList className="profile-list">
-              <IonItem button onClick={() => navigate('/settings')} className="profile-list-item">
+              <IonItem button detail={true} onClick={() => navigate('/settings')} className="profile-list-item">
                 <IonIcon icon={settingsOutline} slot="start" />
                 <IonLabel>{t('profile.settings')}</IonLabel>
-              </IonItem>
-              <IonItem className="profile-list-item">
-                <IonIcon icon={colorPaletteOutline} slot="start" />
-                <IonLabel>{t('profile.defaultAiTool')}</IonLabel>
-                <IonNote slot="end">{getToolName(selectedTool)}</IonNote>
-              </IonItem>
-              <IonItem className="profile-list-item">
-                <IonIcon icon={notificationsOutline} slot="start" />
-                <IonLabel>{t('profile.notifications')}</IonLabel>
-                <IonToggle slot="end" checked={false} />
-              </IonItem>
-              <IonItem button onClick={() => navigate('/settings')} className="profile-list-item">
-                <IonIcon icon={languageOutline} slot="start" />
-                <IonLabel>{t('profile.language')}</IonLabel>
-                <IonNote slot="end">{currentLangName}</IonNote>
               </IonItem>
             </IonList>
           </div>

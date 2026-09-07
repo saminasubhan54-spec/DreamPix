@@ -19,44 +19,30 @@ export const resultsApi = {
     prompt_id: number;
     image: File;
     caption?: string;
-  }): Promise<{ id: number; status: string; image_url?: string }> {
+    creator_handle?: string;
+  }): Promise<{ id: number; status: string; image_url?: string; [key: string]: any }> {
     const formData = new FormData();
     formData.append('prompt_id', String(data.prompt_id));
     formData.append('image', data.image);
-    if (data.caption) formData.append('caption', data.caption);
-
-    let token: string | null = null;
-    try {
-      token = localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token');
-      if (token) {
-        token = token.replace(/^"|"$/g, '').trim();
-      }
-    } catch {
-      // ignore
+    if (data.caption) {
+      formData.append('caption', data.caption);
+    }
+    if (data.creator_handle) {
+      formData.append('creator_handle', data.creator_handle);
     }
 
-    const headers: Record<string, string> = {};
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const response = await fetch(
-      `${(import.meta as any).env?.VITE_API_URL || '/api/v1'}/results`,
-      {
-        method: 'POST',
-        headers,
-        body: formData,
-      }
+    const response = await apiClient.upload<{ id: number; status: string; image_url?: string; [key: string]: any }>(
+      '/results',
+      formData
     );
 
-    const json = await response.json().catch(() => null);
-
-    if (!response.ok || (json && json.success === false)) {
-      const errorMsg = json?.message || json?.error || `Upload failed (${response.status})`;
+    if (!response.success || !response.data) {
+      const errorMsg = response.message || 'Failed to upload result';
+      console.error('[resultsApi] Upload failed:', errorMsg);
       throw new Error(errorMsg);
     }
 
-    return json?.data || json;
+    return response.data;
   },
 
   async upvote(id: number): Promise<void> {

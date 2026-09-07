@@ -15,7 +15,7 @@ class PromptRepository
         $this->db = $db;
     }
 
-    public function findAll(string $search = '', string $status = '', ?int $categoryId = null, int $page = 1, int $perPage = 20, string $sort = 'new'): array
+    public function findAll(string $search = '', string $status = '', ?int $categoryId = null, int $page = 1, int $perPage = 20, string $sort = 'newest', ?string $type = null): array
     {
         $where = [];
         $params = [];
@@ -40,16 +40,24 @@ class PromptRepository
             $params[] = $categoryId;
         }
 
+        if ($type === 'video' || $type === '1') {
+            $where[] = 'p.is_video = 1';
+        } elseif ($type === 'photo' || $type === '0') {
+            $where[] = 'p.is_video = 0';
+        }
+
         $whereClause = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $countSql = "SELECT COUNT(*) as cnt FROM prompts p {$whereClause}";
         $total = (int) $this->db->fetchOne($countSql, $params)['cnt'];
 
-        $orderBy = 'p.created_at DESC';
+        $orderBy = 'p.id DESC';
         if ($sort === 'popular') {
-            $orderBy = 'p.copy_count DESC, p.favourite_count DESC';
+            $orderBy = 'p.copy_count DESC, p.favourite_count DESC, p.id DESC';
         } elseif ($sort === 'trending') {
-            $orderBy = 'p.favourite_count DESC, p.copy_count DESC';
+            $orderBy = 'p.favourite_count DESC, p.copy_count DESC, p.id DESC';
+        } elseif ($sort === 'oldest') {
+            $orderBy = 'p.id ASC';
         }
 
         $offset = ($page - 1) * $perPage;
@@ -231,5 +239,23 @@ class PromptRepository
             return $this->db->count('prompts', "user_id IS NOT NULL AND status = ?", [$status]);
         }
         return $this->db->count('prompts', "user_id IS NOT NULL");
+    }
+
+    public function incrementCopyCount(int $id): int
+    {
+        $stmt = $this->db->query("UPDATE prompts SET copy_count = copy_count + 1 WHERE id = ?", [$id]);
+        return $stmt->rowCount();
+    }
+
+    public function incrementFavouriteCount(int $id): int
+    {
+        $stmt = $this->db->query("UPDATE prompts SET favourite_count = favourite_count + 1 WHERE id = ?", [$id]);
+        return $stmt->rowCount();
+    }
+
+    public function decrementFavouriteCount(int $id): int
+    {
+        $stmt = $this->db->query("UPDATE prompts SET favourite_count = GREATEST(0, favourite_count - 1) WHERE id = ?", [$id]);
+        return $stmt->rowCount();
     }
 }

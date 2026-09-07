@@ -6,6 +6,7 @@ export const promptsApi = {
     page?: number;
     perPage?: number;
     category_id?: number;
+    category?: string;
     search?: string;
     sort?: string;
   } = {}): Promise<SearchResult> {
@@ -13,6 +14,7 @@ export const promptsApi = {
     if (params.page) searchParams.set('page', String(params.page));
     if (params.perPage) searchParams.set('per_page', String(params.perPage));
     if (params.category_id) searchParams.set('category_id', String(params.category_id));
+    if (params.category) searchParams.set('category', params.category);
     if (params.search) searchParams.set('search', params.search);
     if (params.sort) searchParams.set('sort', params.sort);
 
@@ -64,6 +66,11 @@ export const promptsApi = {
 
   async getById(id: number): Promise<Prompt> {
     const response = await apiClient.get<Prompt>(`/prompts/${id}`);
+    if (!response.success || !response.data) {
+      const error: any = new Error(response.message || 'Prompt not found');
+      error.status = response.status;
+      throw error;
+    }
     return response.data;
   },
 
@@ -79,11 +86,39 @@ export const promptsApi = {
     return response.data.items || [];
   },
 
-  async favourite(id: number): Promise<void> {
-    await apiClient.post(`/prompts/${id}/favourite`);
+  async favourite(id: number): Promise<{ favourite_count: number; copy_count: number } | null> {
+    try {
+      const response = await apiClient.post<{ favourite_count: number; copy_count: number }>(
+        `/prompts/${id}/favourite`
+      );
+      return response.data;
+    } catch {
+      return null;
+    }
   },
 
-  async unfavourite(id: number): Promise<void> {
-    await apiClient.delete(`/prompts/${id}/favourite`);
+  async unfavourite(id: number): Promise<{ favourite_count: number; copy_count: number } | null> {
+    try {
+      const response = await apiClient.delete<{ favourite_count: number; copy_count: number }>(
+        `/prompts/${id}/favourite`
+      );
+      return response.data;
+    } catch {
+      return null;
+    }
+  },
+
+  async copy(id: number): Promise<{ favourite_count: number; copy_count: number } | null> {
+    try {
+      const response = await apiClient.post<{ favourite_count: number; copy_count: number }>(
+        `/prompts/${id}/copy`
+      );
+      return response.data;
+    } catch {
+      return null;
+    }
   },
 };
+
+export const promptApi = promptsApi;
+

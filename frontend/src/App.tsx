@@ -33,6 +33,7 @@ import './theme/global-fixes.css';
 
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import RouteErrorBoundary from './components/RouteErrorBoundary';
 import Splash from './pages/Splash';
 import Onboarding from './pages/Onboarding';
 import Home from './pages/Home';
@@ -139,7 +140,9 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <TabLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
+      { index: true, element: <Home /> },
       { path: 'home', element: <Home /> },
       { path: 'categories', element: <Categories /> },
       { path: 'category/:id', element: <CategoryList /> },
@@ -164,7 +167,7 @@ const router = createBrowserRouter([
           { path: 'settings', element: <Settings /> },
         ],
       },
-      { path: '', element: <Navigate to="home" replace /> },
+      { path: '*', element: <Navigate to="/home" replace /> },
     ],
   },
   { path: '*', element: <Navigate to="/home" replace /> },
@@ -175,19 +178,33 @@ const router = createBrowserRouter([
 });
 
 const App: React.FC = () => {
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-      StatusBar.setBackgroundColor({ color: '#0a0e1a' }).catch(() => {});
+      StatusBar.setBackgroundColor({ color: '#0B0F19' }).catch(() => {});
       StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
     }
   }, []);
 
   return (
-    <IonApp>
+    <IonApp style={{ backgroundColor: '#0B0F19' }}>
       <I18nProvider>
         <AuthProvider>
-          <RouterProvider router={router} future={{ v7_startTransition: true }} />
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              backgroundColor: '#0B0F19',
+            }}
+          >
+            <RouterProvider router={router} future={{ v7_startTransition: true }} />
+          </div>
+
+          {showSplash && (
+            <Splash onComplete={() => setShowSplash(false)} durationMs={2700} />
+          )}
         </AuthProvider>
       </I18nProvider>
     </IonApp>

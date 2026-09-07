@@ -38,8 +38,8 @@ $app = AppFactory::create();
 $app->addBodyParsingMiddleware();
 $app->addRoutingMiddleware();
 $app->add(new SessionMiddleware());
-$app->add(new CorsMiddleware());
 $app->add(new ErrorMiddleware((bool) ($_ENV['APP_DEBUG'] ?? false)));
+$app->add(new CorsMiddleware());
 
 ApiRoutes::register($app);
 AdminRoutes::register($app);

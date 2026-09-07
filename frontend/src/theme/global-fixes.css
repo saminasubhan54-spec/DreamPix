@@ -17,7 +17,7 @@ body {
   height: 100% !important;
   height: 100dvh !important;
   max-width: 100% !important;
-  background: var(--pd-bg, #0a0e1a) !important;
+  background: var(--pd-bg, #0B0F19) !important;
   overflow: hidden !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -30,7 +30,7 @@ ion-app {
   height: 100% !important;
   height: 100dvh !important;
   max-width: 100% !important;
-  background: var(--pd-bg, #0a0e1a) !important;
+  background: var(--pd-bg, #0B0F19) !important;
   overflow: hidden !important;
 }
 

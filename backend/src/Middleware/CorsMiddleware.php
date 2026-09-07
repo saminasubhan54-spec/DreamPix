@@ -18,9 +18,28 @@ class CorsMiddleware implements MiddlewareInterface
 
         $originList = array_map('trim', explode(',', $allowedOrigins));
 
+        $isAllowed = false;
+        if (empty($origin)) {
+            $isAllowed = true;
+        } elseif (in_array('*', $originList, true) || in_array($origin, $originList, true)) {
+            $isAllowed = true;
+        } else {
+            $isDev = ($_ENV['APP_ENV'] ?? 'development') === 'development';
+            if ($isDev) {
+                if (preg_match('#^(https?://(localhost|127\.0\.0\.1)(:\d+)?|capacitor://localhost|https?://localhost)$#i', $origin)) {
+                    $isAllowed = true;
+                }
+            }
+        }
+
+        $requestedHeaders = $request->getHeaderLine('Access-Control-Request-Headers');
+        $allowHeaders = !empty($requestedHeaders)
+            ? $requestedHeaders
+            : 'X-Requested-With, Content-Type, Accept, Origin, Authorization, Accept-Language, Cache-Control, Pragma';
+
         $corsHeaders = [
-            'Access-Control-Allow-Origin' => $origin,
-            'Access-Control-Allow-Headers' => 'X-Requested-With, Content-Type, Accept, Origin, Authorization',
+            'Access-Control-Allow-Origin' => !empty($origin) ? $origin : '*',
+            'Access-Control-Allow-Headers' => $allowHeaders,
             'Access-Control-Allow-Methods' => 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
             'Access-Control-Allow-Credentials' => 'true',
             'Access-Control-Max-Age' => '86400',
@@ -28,7 +47,7 @@ class CorsMiddleware implements MiddlewareInterface
 
         if ($request->getMethod() === 'OPTIONS') {
             $response = new \Slim\Psr7\Response(204);
-            if (in_array($origin, $originList)) {
+            if ($isAllowed) {
                 foreach ($corsHeaders as $header => $value) {
                     $response = $response->withHeader($header, $value);
                 }
@@ -36,14 +55,13 @@ class CorsMiddleware implements MiddlewareInterface
             return $response;
         }
 
-        if (in_array($origin, $originList)) {
-            $response = $handler->handle($request);
+        $response = $handler->handle($request);
+        if ($isAllowed) {
             foreach ($corsHeaders as $header => $value) {
                 $response = $response->withHeader($header, $value);
             }
-            return $response;
         }
 
-        return $handler->handle($request);
+        return $response;
     }
 }

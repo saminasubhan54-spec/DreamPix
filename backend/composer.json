@@ -22,6 +22,6 @@
         "optimize-autoloader": true
     },
     "scripts": {
-        "start": "php -S localhost:8000 -t public public/index.php"
+        "start": "php -S 0.0.0.0:8000 -t public public/index.php"
     }
 }

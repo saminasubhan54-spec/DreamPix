@@ -44,21 +44,28 @@ class ApiRoutes
         // Prompts
         $app->get('/api/v1/prompts', [PromptApiController::class, 'index']);
         $app->get('/api/v1/prompts/search', [PromptApiController::class, 'search']);
-        $app->get('/api/v1/prompts/{id}', [PromptApiController::class, 'show']);
-        $app->put('/api/v1/prompts/{id}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
-        $app->post('/api/v1/prompts/{id}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
-        $app->patch('/api/v1/prompts/{id}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
-        $app->delete('/api/v1/prompts/{id}', [UserApiController::class, 'deletePrompt'])->add(new UserAuthMiddleware());
+        $app->get('/api/v1/prompts/trending', [PromptApiController::class, 'trending']);
+        $app->get('/api/v1/prompts/{id:[0-9]+}', [PromptApiController::class, 'show']);
+        $app->put('/api/v1/prompts/{id:[0-9]+}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
+        $app->post('/api/v1/prompts/{id:[0-9]+}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
+        $app->patch('/api/v1/prompts/{id:[0-9]+}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
+        $app->delete('/api/v1/prompts/{id:[0-9]+}', [UserApiController::class, 'deletePrompt'])->add(new UserAuthMiddleware());
         $app->get('/api/v1/trending', [PromptApiController::class, 'trending']);
-        $app->post('/api/v1/prompts/{id}/favourite', [PromptApiController::class, 'favourite']);
-        $app->delete('/api/v1/prompts/{id}/favourite', [PromptApiController::class, 'unfavourite']);
+        $app->post('/api/v1/prompts/{id:[0-9]+}/favourite', [PromptApiController::class, 'favourite']);
+        $app->delete('/api/v1/prompts/{id:[0-9]+}/favourite', [PromptApiController::class, 'unfavourite']);
+        $app->post('/api/v1/prompts/{id:[0-9]+}/copy', [PromptApiController::class, 'copy']);
 
         // Results
         $app->get('/api/v1/prompts/{id}/results', [ResultApiController::class, 'getByPromptId']);
+        $app->get('/api/v1/prompts/{id}/results/', [ResultApiController::class, 'getByPromptId']);
         $app->post('/api/v1/results', [ResultApiController::class, 'store']);
+        $app->post('/api/v1/results/', [ResultApiController::class, 'store']);
         $app->post('/api/v1/results/{id}/upvote', [ResultApiController::class, 'upvote']);
+        $app->post('/api/v1/results/{id}/upvote/', [ResultApiController::class, 'upvote']);
         $app->post('/api/v1/results/{id}/report', [ResultApiController::class, 'report']);
+        $app->post('/api/v1/results/{id}/report/', [ResultApiController::class, 'report']);
         $app->get('/api/v1/admin/results', [ResultApiController::class, 'adminList']);
+        $app->get('/api/v1/admin/results/', [ResultApiController::class, 'adminList']);
         $app->post('/api/v1/admin/results/{id}/approve', [ResultApiController::class, 'adminApprove']);
         $app->post('/api/v1/admin/results/{id}/reject', [ResultApiController::class, 'adminReject']);
         $app->delete('/api/v1/admin/results/{id}', [ResultApiController::class, 'adminDelete']);

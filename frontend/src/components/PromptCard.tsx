@@ -25,7 +25,6 @@ interface PromptCardProps {
 }
 
 const PromptCard: React.FC<PromptCardProps> = ({
-
   prompt: rawPrompt,
   isFavourited = false,
   onToggleFavourite,
@@ -37,10 +36,18 @@ const PromptCard: React.FC<PromptCardProps> = ({
   showStatusBadge = false,
 }) => {
   const { t, language } = useTranslation();
-  const prompt = translatePrompt(rawPrompt, language, t);
   const [imageStage, setImageStage] = useState<'primary' | 'fallback' | 'gradient'>('primary');
   const [isPressed, setIsPressed] = useState(false);
 
+  useEffect(() => {
+    setImageStage('primary');
+  }, [rawPrompt?.image_url, rawPrompt?.id]);
+
+  if (!rawPrompt || typeof rawPrompt !== 'object' || !rawPrompt.id) {
+    return null;
+  }
+
+  const prompt = translatePrompt(rawPrompt, language, t);
   const gradient = getGradientForPrompt(prompt);
   const iconName = getIconForPrompt(prompt);
   const fallbackUrl = getFallbackImageUrl(prompt);
@@ -50,10 +57,6 @@ const PromptCard: React.FC<PromptCardProps> = ({
     ? (promptImageUrl || fallbackUrl)
     : (imageStage === 'fallback' ? DEFAULT_FALLBACK_IMAGE : fallbackUrl);
   const hasDisplayImage = imageStage !== 'gradient';
-
-  useEffect(() => {
-    setImageStage('primary');
-  }, [prompt.image_url, prompt.id]);
 
   const handleImageError = () => {
     if (imageStage === 'primary') {

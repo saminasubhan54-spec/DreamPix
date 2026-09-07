@@ -5,6 +5,7 @@ import {
   shirt, cube, calendar, gameController, construct,
   compass, paw, home, image, shareSocial, sparkles,
   create, codeSlash, megaphone, book, colorPalette,
+  carSport,
 } from 'ionicons/icons';
 import { Category } from '../types';
 import { useTranslation } from '../i18n/context';
@@ -18,8 +19,13 @@ interface CategoryCardProps {
 }
 
 const CATEGORY_ICONS: Record<string, string> = {
-  'realistic-portraits': person,
+  'love-couple': heart,
+  'girls': person,
+  'boys': person,
+  'cars': carSport,
+  'video-prompts': videocam,
   'cinematic-photography': videocam,
+  'realistic-portraits': person,
   'couple-romantic': heart,
   'profile-pictures': personCircle,
   'professional-headshots': briefcase,
@@ -43,8 +49,13 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 const CATEGORY_GRADIENTS: Record<string, string> = {
+  'love-couple': 'linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%)',
+  'girls': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+  'boys': 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+  'cars': 'linear-gradient(135deg, #ff0844 0%, #ffb199 100%)',
+  'video-prompts': 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+  'cinematic-photography': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
   'realistic-portraits': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-  'cinematic-photography': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
   'couple-romantic': 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
   'profile-pictures': 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
   'professional-headshots': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',

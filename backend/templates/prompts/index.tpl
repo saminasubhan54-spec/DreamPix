@@ -30,6 +30,13 @@
                 </div>
             </div>
             <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">All Media</option>
+                    <option value="photo" {if isset($filter_type) && $filter_type === 'photo'}selected{/if}>📷 Photos Only</option>
+                    <option value="video" {if isset($filter_type) && $filter_type === 'video'}selected{/if}>🎬 Videos Only</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <select name="status" class="form-select">
                     <option value="">All Status</option>
                     <option value="draft" {if $filter_status === 'draft'}selected{/if}>Draft</option>
@@ -45,11 +52,11 @@
                     {/foreach}
                 </select>
             </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i> Filter</button>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100 px-0"><i class="bi bi-funnel me-1"></i> Filter</button>
             </div>
-            <div class="col-md-2">
-                <a href="/admin/prompts" class="btn btn-outline-secondary w-100"><i class="bi bi-x-lg me-1"></i> Clear</a>
+            <div class="col-md-1">
+                <a href="/admin/prompts" class="btn btn-outline-secondary w-100 px-0"><i class="bi bi-x-lg"></i> Clear</a>
             </div>
         </form>
 
@@ -71,11 +78,12 @@
             <table class="table align-middle table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th style="width:50px">#</th>
-                        <th>Prompt Title</th>
+                        <th style="width:45px">#</th>
+                        <th>Prompt / Preview</th>
                         <th>Category</th>
+                        <th>Type & Specs</th>
+                        <th>Engagement</th>
                         <th>Status</th>
-                        <th>Difficulty</th>
                         <th>Created</th>
                         <th style="width: 140px;" class="text-end">Actions</th>
                     </tr>
@@ -87,17 +95,36 @@
                             <td class="fw-semibold text-muted">{$prompt.id}</td>
                             <td>
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="prompt-thumb-box">
+                                    <div class="prompt-thumb-box position-relative shadow-sm" style="width: 48px; height: 48px; border-radius: 8px;">
                                         {if $prompt.image_url}
-                                            <img src="{$prompt.image_url|escape}" alt="{$prompt.title|escape}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <img src="{$prompt.image_url|escape}" alt="{$prompt.title|escape}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width:100%; height:100%; object-fit:cover; border-radius: 8px;">
                                             <div class="w-100 h-100 align-items-center justify-content-center text-muted" style="display:none;"><i class="bi bi-image fs-5"></i></div>
                                         {else}
                                             <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted"><i class="bi bi-image fs-5"></i></div>
                                         {/if}
+                                        {if $prompt.is_video}
+                                            <span class="position-absolute bottom-0 end-0 bg-dark bg-opacity-75 text-white rounded-bottom px-1" style="font-size: 9px; line-height: 1.2;" title="AI Video Prompt">
+                                                <i class="bi bi-play-fill text-warning"></i>
+                                            </span>
+                                        {/if}
                                     </div>
                                     <div>
-                                        <a href="/admin/prompts/{$prompt.id}" class="fw-bold text-dark text-decoration-none d-block">{$prompt.title|escape|truncate:55}</a>
-                                        <span class="text-muted small">{$prompt.prompt_body|escape|truncate:40}</span>
+                                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                            <a href="/admin/prompts/{$prompt.id}" class="fw-bold text-dark text-decoration-none">{$prompt.title|escape|truncate:50}</a>
+                                            {if $prompt.is_video}
+                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-0" style="font-size: 11px;">
+                                                    <i class="bi bi-camera-video-fill me-1"></i>VIDEO {if $prompt.video_duration}{$prompt.video_duration}{/if}
+                                                </span>
+                                            {else}
+                                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-0" style="font-size: 11px;">
+                                                    <i class="bi bi-image me-1"></i>PHOTO
+                                                </span>
+                                            {/if}
+                                        </div>
+                                        <span class="text-muted small d-block" style="max-width: 320px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">{$prompt.prompt_body|escape}</span>
+                                        {if $prompt.best_models}
+                                            <span class="badge bg-light text-secondary border px-1 py-0 mt-1" style="font-size: 10px;"><i class="bi bi-cpu me-1"></i>{$prompt.best_models|escape|truncate:30}</span>
+                                        {/if}
                                     </div>
                                 </div>
                             </td>
@@ -109,21 +136,37 @@
                                 {/if}
                             </td>
                             <td>
+                                {if $prompt.is_video}
+                                    <div class="d-flex flex-column gap-1">
+                                        <span class="badge bg-dark text-white px-2 py-1" style="font-size: 11px; width: fit-content;">
+                                            <i class="bi bi-aspect-ratio me-1"></i>{$prompt.video_aspect_ratio|default:'9:16'}
+                                        </span>
+                                        {if $prompt.camera_motion}
+                                            <span class="text-muted small" style="font-size: 11px;"><i class="bi bi-arrows-move me-1"></i>{$prompt.camera_motion|escape|truncate:22}</span>
+                                        {/if}
+                                    </div>
+                                {else}
+                                    <div class="d-flex flex-column gap-1">
+                                        <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 11px; width: fit-content;">
+                                            <i class="bi bi-aspect-ratio me-1"></i>{$prompt.video_aspect_ratio|default:'1:1'}
+                                        </span>
+                                        <span class="text-muted small" style="font-size: 11px;">High-Res Photo</span>
+                                    </div>
+                                {/if}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column gap-1 small">
+                                    <span class="text-danger"><i class="bi bi-heart-fill me-1"></i>{$prompt.favourite_count|default:0} likes</span>
+                                    <span class="text-primary"><i class="bi bi-clipboard-check me-1"></i>{$prompt.copy_count|default:0} copies</span>
+                                </div>
+                            </td>
+                            <td>
                                 {if $prompt.status === 'published' || $prompt.status === 'approved'}
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Published</span>
                                 {elseif $prompt.status === 'archived'}
                                     <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2 py-1"><i class="bi bi-archive me-1"></i>Archived</span>
                                 {else}
                                     <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 px-2 py-1"><i class="bi bi-clock-history me-1"></i>Draft</span>
-                                {/if}
-                            </td>
-                            <td>
-                                {if $prompt.difficulty === 'advanced'}
-                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">Advanced</span>
-                                {elseif $prompt.difficulty === 'intermediate'}
-                                    <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 px-2 py-1">Intermediate</span>
-                                {else}
-                                    <span class="badge bg-light text-dark border px-2 py-1">Beginner</span>
                                 {/if}
                             </td>
                             <td class="text-muted small">{$prompt.created_at|date_format:"%b %d, %Y"}</td>
@@ -233,7 +276,7 @@
                         {/foreach}
                     {else}
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
                                 No prompts found.
                             </td>
@@ -250,19 +293,19 @@
             <nav>
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item {if $page <= 1}disabled{/if}">
-                        <a class="page-link" href="?page={$page-1}&search={$search|escape}&status={$filter_status}&category_id={$filter_category_id|default:''}">Previous</a>
+                        <a class="page-link" href="?page={$page-1}&search={$search|escape}&type={$filter_type|default:''}&status={$filter_status}&category_id={$filter_category_id|default:''}">Previous</a>
                     </li>
                     {for $p=1 to $total_pages}
                         {if $p == $page}
                             <li class="page-item active"><span class="page-link">{$p}</span></li>
                         {elseif abs($p - $page) <= 2 || $p == 1 || $p == $total_pages}
-                            <li class="page-item"><a class="page-link" href="?page={$p}&search={$search|escape}&status={$filter_status}&category_id={$filter_category_id|default:''}">{$p}</a></li>
+                            <li class="page-item"><a class="page-link" href="?page={$p}&search={$search|escape}&type={$filter_type|default:''}&status={$filter_status}&category_id={$filter_category_id|default:''}">{$p}</a></li>
                         {elseif abs($p - $page) == 3}
                             <li class="page-item disabled"><span class="page-link">...</span></li>
                         {/if}
                     {/for}
                     <li class="page-item {if $page >= $total_pages}disabled{/if}">
-                        <a class="page-link" href="?page={$page+1}&search={$search|escape}&status={$filter_status}&category_id={$filter_category_id|default:''}">Next</a>
+                        <a class="page-link" href="?page={$page+1}&search={$search|escape}&type={$filter_type|default:''}&status={$filter_status}&category_id={$filter_category_id|default:''}">Next</a>
                     </li>
                 </ul>
             </nav>

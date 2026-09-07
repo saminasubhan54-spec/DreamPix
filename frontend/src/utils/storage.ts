@@ -2,9 +2,11 @@ import { Preferences } from '@capacitor/preferences';
 
 const STORAGE_KEYS = {
   ONBOARDING_COMPLETED: 'prompteo_onboarding_completed',
+  DEFAULT_AI: 'prompteo_default_ai',
   SELECTED_TOOL: 'prompteo_selected_tool',
   INTERESTS: 'prompteo_interests',
   FAVOURITES: 'prompteo_favourites',
+  LANG: 'prompteo_lang',
   LANGUAGE: 'prompteo_language',
   RECENT_SEARCHES: 'prompteo_recent_searches',
   RECENTLY_VIEWED: 'prompteo_recently_viewed',
@@ -112,10 +114,15 @@ export const appStorage = {
   },
 
   async getSelectedTool(): Promise<string> {
-    return (await storage.get(STORAGE_KEYS.SELECTED_TOOL)) || 'chatgpt';
+    const direct = storage.getSync(STORAGE_KEYS.DEFAULT_AI) || storage.getSync(STORAGE_KEYS.SELECTED_TOOL);
+    if (direct) return direct;
+    return (await storage.get(STORAGE_KEYS.DEFAULT_AI)) || (await storage.get(STORAGE_KEYS.SELECTED_TOOL)) || 'chatgpt';
   },
 
   async setSelectedTool(tool: string): Promise<void> {
+    storage.setSync(STORAGE_KEYS.DEFAULT_AI, tool);
+    storage.setSync(STORAGE_KEYS.SELECTED_TOOL, tool);
+    await storage.set(STORAGE_KEYS.DEFAULT_AI, tool);
     await storage.set(STORAGE_KEYS.SELECTED_TOOL, tool);
   },
 
@@ -150,10 +157,15 @@ export const appStorage = {
   },
 
   async getLanguage(): Promise<string> {
-    return (await storage.get(STORAGE_KEYS.LANGUAGE)) || 'en';
+    const direct = storage.getSync(STORAGE_KEYS.LANG) || storage.getSync(STORAGE_KEYS.LANGUAGE);
+    if (direct) return direct;
+    return (await storage.get(STORAGE_KEYS.LANG)) || (await storage.get(STORAGE_KEYS.LANGUAGE)) || 'en';
   },
 
   async setLanguage(lang: string): Promise<void> {
+    storage.setSync(STORAGE_KEYS.LANG, lang);
+    storage.setSync(STORAGE_KEYS.LANGUAGE, lang);
+    await storage.set(STORAGE_KEYS.LANG, lang);
     await storage.set(STORAGE_KEYS.LANGUAGE, lang);
   },
 

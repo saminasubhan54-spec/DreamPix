@@ -1,88 +1,309 @@
-.splash-content {
-  --background: linear-gradient(180deg, #0a0e1a 0%, #111827 100%);
+/* ==========================================================================
+   Prompteo Dynamic Splash & Animated Loading Screen Styles
+   Brand: Prompteo: AI Photo & Video Prompts (GoPrompt / PixPrompt style)
+   ========================================================================== */
+
+.prompteo-splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: 99999;
+  background-color: #0B0F19;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(48px + env(safe-area-inset-top, 0px)) 24px calc(40px + env(safe-area-inset-bottom, 0px)) 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: auto;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
-.splash-container {
+.prompteo-splash-screen.fading-out {
+  opacity: 0 !important;
+  transform: scale(1.025) !important;
+  pointer-events: none !important;
+}
+
+/* Background Ambient Glows */
+.prompteo-splash-aura-top {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  width: clamp(320px, 80vw, 460px);
+  height: clamp(320px, 80vw, 460px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(99, 102, 241, 0.12) 42%, transparent 70%);
+  transform: translate(-50%, 0);
+  pointer-events: none;
+  filter: blur(48px);
+  animation: splash-aura-top 6s ease-in-out infinite alternate;
+}
+
+.prompteo-splash-aura-bottom {
+  position: absolute;
+  bottom: -12%;
+  left: 50%;
+  width: clamp(340px, 85vw, 500px);
+  height: clamp(340px, 85vw, 500px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, rgba(99, 102, 241, 0.09) 45%, transparent 75%);
+  transform: translate(-50%, 0);
+  pointer-events: none;
+  filter: blur(55px);
+  animation: splash-aura-bottom 5s ease-in-out infinite alternate;
+}
+
+/* Central Branding Section */
+.prompteo-splash-center {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  padding: calc(48px + env(safe-area-inset-top, 0px)) calc(32px + env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) calc(32px + env(safe-area-inset-left, 0px));
-  box-sizing: border-box;
-  animation: splash-fade-in 0.6s ease-out;
+  flex: 1;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: auto;
+  width: 100%;
 }
 
-.splash-fade {
-  animation: splash-fade-out 0.5s ease-in forwards;
+/* Glowing App Icon Container (Centered Responsive Squircle) */
+.prompteo-splash-icon-wrapper {
+  position: relative;
+  width: clamp(84px, 22vw, 104px);
+  height: clamp(84px, 22vw, 104px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: clamp(16px, 3vh, 24px);
+  animation: splash-icon-float 3.6s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
-.splash-logo {
-  text-align: center;
-  margin-bottom: 48px;
+.prompteo-splash-icon-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  border-radius: clamp(26px, 7vw, 34px);
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.75), rgba(99, 102, 241, 0.55), rgba(56, 189, 248, 0.5));
+  filter: blur(24px);
+  animation: splash-halo-pulse 2.8s ease-in-out infinite;
+  pointer-events: none;
 }
 
-.splash-icon {
-  width: 96px;
-  height: 96px;
-  margin: 0 auto 20px;
-  animation: splash-bounce 0.8s ease-out;
-  filter: drop-shadow(0 8px 32px rgba(99, 102, 241, 0.3));
-}
-
-.splash-icon svg {
+.prompteo-splash-icon-card {
+  position: relative;
   width: 100%;
   height: 100%;
-}
-
-.splash-title {
-  font-size: 32px;
-  font-weight: 800;
-  color: white;
-  margin: 0 0 6px 0;
-  letter-spacing: -0.5px;
-}
-
-.splash-subtitle {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 0;
-  font-weight: 500;
-}
-
-.splash-loader {
-  width: 120px;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 2px;
+  border-radius: clamp(22px, 5.8vw, 28px);
+  background: linear-gradient(145deg, rgba(28, 25, 68, 0.92) 0%, rgba(11, 15, 25, 0.98) 100%);
+  border: 1.5px solid rgba(168, 85, 247, 0.5);
+  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.85),
+              inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.28),
+              0 0 24px rgba(139, 92, 246, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
   overflow: hidden;
 }
 
-.splash-loader-bar {
-  width: 0%;
+/* Scaled Responsive Vector Icon */
+.prompteo-splash-svg {
+  width: 62%;
+  height: 62%;
+  max-width: 68px;
+  max-height: 68px;
+  filter: drop-shadow(0 4px 16px rgba(139, 92, 246, 0.65));
+  display: block;
+}
+
+/* Typography Branding */
+.prompteo-splash-typography {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.prompteo-splash-title {
+  font-size: clamp(32px, 8.5vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  margin: 0 0 8px 0;
+  background: linear-gradient(135deg, #f0abfc 0%, #c084fc 25%, #818cf8 65%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.55)) drop-shadow(0 0 35px rgba(56, 189, 248, 0.35));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.15;
+}
+
+.prompteo-splash-subtitle {
+  font-size: clamp(14px, 3.8vw, 16px);
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  text-shadow: 0 0 14px rgba(148, 163, 184, 0.25);
+}
+
+/* Bottom Progress Loader Area */
+.prompteo-splash-loader-area {
+  width: 100%;
+  max-width: 290px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  margin-bottom: clamp(12px, 2.5vh, 24px);
+}
+
+/* Live Percentage Counter Above Bar */
+.prompteo-splash-percentage {
+  font-size: clamp(28px, 7vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 14px rgba(56, 189, 248, 0.5));
+  margin-bottom: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1;
+}
+
+/* Modern Rounded Progress Bar Track */
+.prompteo-splash-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* Linear Progress Bar Fill */
+.prompteo-splash-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #6366f1, #a855f7);
-  border-radius: 2px;
-  animation: splash-loading 1.2s ease-in-out forwards;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #8b5cf6 0%, #6366f1 50%, #38bdf8 100%);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.75);
+  transition: width 0.05s linear;
+  position: relative;
+  overflow: hidden;
+  min-width: 6px;
 }
 
-@keyframes splash-fade-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+/* Radiant glow head at tip of fill */
+.prompteo-splash-progress-glow {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 3px rgba(56, 189, 248, 0.95);
 }
 
-@keyframes splash-fade-out {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.05); }
+/* Shimmer on Progress Bar */
+.prompteo-splash-progress-shimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  animation: splash-shimmer 1.4s infinite linear;
 }
 
-@keyframes splash-bounce {
-  0% { transform: scale(0.5); opacity: 0; }
-  60% { transform: scale(1.1); }
-  100% { transform: scale(1); opacity: 1; }
+/* Dynamic Status Text Below Loader */
+.prompteo-splash-status {
+  margin-top: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.3px;
+  text-align: center;
+  min-height: 20px;
+  transition: color 0.2s ease, opacity 0.2s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@keyframes splash-loading {
-  0% { width: 0%; }
-  100% { width: 100%; }
+.prompteo-splash-status.ready {
+  color: #38bdf8;
+  font-weight: 600;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.6));
+}
+
+/* Keyframe Animations */
+@keyframes splash-icon-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes splash-halo-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0.95;
+  }
+}
+
+@keyframes splash-aura-top {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    transform: translate(-48%, 4%) scale(1.08);
+  }
+}
+
+@keyframes splash-aura-bottom {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    transform: translate(-52%, -4%) scale(1.06);
+  }
+}
+
+@keyframes splash-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(150%);
+  }
 }

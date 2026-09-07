@@ -30,11 +30,36 @@ class PromptApiController
     public function index(ServerRequestInterface $request): ResponseInterface
     {
         $params = $request->getQueryParams();
-        $page = (int) ($params['page'] ?? 1);
-        $perPage = (int) ($params['per_page'] ?? 20);
-        $search = $params['search'] ?? '';
-        $categoryId = isset($params['category_id']) ? (int) $params['category_id'] : null;
+        $page = max(1, (int) ($params['page'] ?? 1));
+        $perPage = max(1, min(100, (int) ($params['per_page'] ?? 20)));
+        $search = trim((string) ($params['search'] ?? ''));
+        
+        $categoryId = null;
+        if (isset($params['category_id']) && $params['category_id'] !== '') {
+            $categoryId = (int) $params['category_id'];
+        } elseif (isset($params['category']) && $params['category'] !== '') {
+            $catParam = trim((string) $params['category']);
+            if (is_numeric($catParam)) {
+                $categoryId = (int) $catParam;
+            } elseif (strtolower($catParam) !== 'all' && strtolower($catParam) !== 'trending' && !str_contains($catParam, '🔥')) {
+                $cleanCat = trim(preg_replace('/[\x{1F300}-\x{1F9FF}]/u', '', $catParam));
+                if ($cleanCat !== '') {
+                    $db = new \App\Services\DatabaseService();
+                    $cat = $db->fetchOne(
+                        "SELECT id FROM categories WHERE LOWER(slug) = LOWER(?) OR LOWER(name) = LOWER(?) OR LOWER(name) LIKE LOWER(?) LIMIT 1",
+                        [$catParam, $cleanCat, '%' . $cleanCat . '%']
+                    );
+                    if ($cat) {
+                        $categoryId = (int) $cat['id'];
+                    }
+                }
+            }
+        }
+
         $sort = $params['sort'] ?? 'new';
+        if (isset($params['category']) && (str_contains($params['category'], 'Trending') || strtolower($params['category']) === 'trending')) {
+            $sort = 'trending';
+        }
 
         $result = $this->promptService->list($search, 'approved', $categoryId, $page, $perPage, $sort);
 
@@ -126,11 +151,49 @@ class PromptApiController
             return $this->responseService->error('Prompt not found', 404);
         }
 
-        return $this->responseService->success(null, 'Added to favourites');
+        $updated = $this->promptService->incrementFavouriteCount($id);
+
+        return $this->responseService->success([
+            'id' => $id,
+            'favourite_count' => (int) ($updated['favourite_count'] ?? ($prompt['favourite_count'] + 1)),
+            'copy_count' => (int) ($updated['copy_count'] ?? $prompt['copy_count']),
+        ], 'Added to favourites');
     }
 
     public function unfavourite(ServerRequestInterface $request, Response $response, array $args): ResponseInterface
     {
-        return $this->responseService->success(null, 'Removed from favourites');
+        $id = (int) ($args['id'] ?? 0);
+        $prompt = $this->promptService->find($id);
+
+        if (!$prompt) {
+            return $this->responseService->error('Prompt not found', 404);
+        }
+
+        $updated = $this->promptService->decrementFavouriteCount($id);
+
+        return $this->responseService->success([
+            'id' => $id,
+            'favourite_count' => (int) ($updated['favourite_count'] ?? max(0, $prompt['favourite_count'] - 1)),
+            'copy_count' => (int) ($updated['copy_count'] ?? $prompt['copy_count']),
+        ], 'Removed from favourites');
+    }
+
+    public function copy(ServerRequestInterface $request, Response $response, array $args): ResponseInterface
+    {
+        $id = (int) ($args['id'] ?? 0);
+        $prompt = $this->promptService->find($id);
+
+        if (!$prompt) {
+            return $this->responseService->error('Prompt not found', 404);
+        }
+
+        $updated = $this->promptService->incrementCopyCount($id);
+
+        return $this->responseService->success([
+            'id' => $id,
+            'favourite_count' => (int) ($updated['favourite_count'] ?? $prompt['favourite_count']),
+            'copy_count' => (int) ($updated['copy_count'] ?? ($prompt['copy_count'] + 1)),
+        ], 'Copy recorded successfully');
     }
 }
+

@@ -12,7 +12,7 @@ import './Favourites.css';
 
 const Favourites: React.FC = () => {
   const navigate = useNavigate();
-  const { favourites, toggleFavourite, isFavourited } = useFavourites();
+  const { favourites, toggleFavourite, isFavourited, removeFavourites } = useFavourites();
   const { t } = useTranslation();
 
   const [prompts, setPrompts] = useState<Prompt[]>([]);
@@ -29,23 +29,38 @@ const Favourites: React.FC = () => {
       const results = await Promise.allSettled(
         favourites.map((id) => promptsApi.getById(id))
       );
-      const loaded = results
-        .filter((r) => r.status === 'fulfilled')
-        .map((r) => (r as PromiseFulfilledResult<Prompt>).value);
-      if (loaded.length > 0) setPrompts(loaded);
-      else setPrompts([]);
+
+      const loaded: Prompt[] = [];
+      const staleIds: number[] = [];
+
+      results.forEach((res, index) => {
+        const id = favourites[index];
+        if (res.status === 'fulfilled' && res.value && typeof res.value === 'object' && res.value.id) {
+          loaded.push(res.value);
+        } else if (res.status === 'rejected') {
+          if (res.reason?.status === 404) {
+            staleIds.push(id);
+          }
+        }
+      });
+
+      if (staleIds.length > 0) {
+        await removeFavourites(staleIds);
+      }
+
+      setPrompts(loaded);
     } catch {
       setPrompts([]);
     } finally {
       setLoading(false);
     }
-  }, [favourites]);
+  }, [favourites, removeFavourites]);
 
   useEffect(() => {
     loadFavourites();
   }, [loadFavourites]);
 
-  const displayCount = favourites.length > 0 ? favourites.length : prompts.length;
+  const displayCount = loading ? favourites.length : prompts.length;
 
   return (
     <IonPage>
@@ -64,15 +79,17 @@ const Favourites: React.FC = () => {
             </div>
           ) : prompts.length > 0 ? (
             <div className="prompt-grid">
-              {prompts.map((prompt) => (
-                <PromptCard
-                  key={prompt.id}
-                  prompt={prompt}
-                  isFavourited={isFavourited(prompt.id)}
-                  onToggleFavourite={toggleFavourite}
-                  onClick={() => navigate(`/prompt/${prompt.id}`)}
-                />
-              ))}
+              {prompts
+                .filter((prompt): prompt is Prompt => Boolean(prompt && prompt.id))
+                .map((prompt) => (
+                  <PromptCard
+                    key={prompt.id}
+                    prompt={prompt}
+                    isFavourited={isFavourited(prompt.id)}
+                    onToggleFavourite={toggleFavourite}
+                    onClick={() => navigate(`/prompt/${prompt.id}`)}
+                  />
+                ))}
             </div>
           ) : (
             <EmptyState

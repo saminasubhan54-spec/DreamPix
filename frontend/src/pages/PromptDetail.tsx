@@ -17,13 +17,15 @@ import { useFavourites } from '../hooks/useFavourites';
 import { useAuth } from '../context/AuthContext';
 import { appStorage } from '../utils/storage';
 import { getValidImageUrl } from '../utils/url';
-import { getGradientForPrompt, getFallbackImageUrl, getIconForPrompt, DEFAULT_FALLBACK_IMAGE } from '../utils/imageHelper';
+import { getGradientForPrompt, getFallbackImageUrl, getIconForPrompt, DEFAULT_FALLBACK_IMAGE, compressImage } from '../utils/imageHelper';
 import { useTranslation } from '../i18n/context';
 import { getTranslatedCategory } from '../utils/category';
 import { translatePrompt, translateResult, translateTag, getLocale } from '../utils/promptTranslator';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import EmptyState from '../components/EmptyState';
 import Footer from '../components/Footer';
+import PrompteoPromptDetail from '../components/PrompteoPromptDetail';
+import { MOCK_PROMPTS, PrompteoPrompt, mapBackendPromptToPrompteo } from '../components/PrompteoHomeFeed';
 import './PromptDetail.css';
 
 const PromptDetail: React.FC = () => {
@@ -94,15 +96,24 @@ const PromptDetail: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [loadingPrompt, setLoadingPrompt] = useState(true);
+  const [promptNotFound, setPromptNotFound] = useState(false);
+
   const loadPrompt = useCallback(async () => {
+    setLoadingPrompt(true);
+    setPromptNotFound(false);
     try {
       const data = await promptsApi.getById(promptId);
       if (data) {
         setPrompt(data);
         await appStorage.addRecentlyViewed(data.id);
+      } else {
+        setPromptNotFound(true);
       }
     } catch {
-      // silent
+      setPromptNotFound(true);
+    } finally {
+      setLoadingPrompt(false);
     }
   }, [promptId]);
 
@@ -172,6 +183,8 @@ const PromptDetail: React.FC = () => {
       setToastMessage(t('promptDetail.copiedToClipboard'));
       setShowToast(true);
       setTimeout(() => setCopied(false), 2000);
+      promptsApi.copy(prompt.id).catch(() => {});
+      setPrompt((prev) => (prev ? { ...prev, copy_count: (prev.copy_count || 0) + 1 } : null));
     }
   }, [prompt, copyToClipboard, t]);
 
@@ -246,6 +259,21 @@ const PromptDetail: React.FC = () => {
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setToastMessage('Please select a valid image file (JPG, PNG, WEBP, GIF).');
+      setShowToast(true);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setToastMessage('Image file size exceeds the 5MB limit. Please choose a smaller image.');
+      setShowToast(true);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
     setUploadFile(file);
     const reader = new FileReader();
     reader.onload = () => setUploadPreview(reader.result as string);
@@ -254,21 +282,55 @@ const PromptDetail: React.FC = () => {
 
   const handleUploadSubmit = async () => {
     if (!uploadFile || !prompt) return;
+    if (!user) {
+      setToastMessage('Please log in to upload a result');
+      setShowToast(true);
+      navigate('/login');
+      return;
+    }
     setUploading(true);
     try {
-      await resultsApi.upload({
+      const processedFile = await compressImage(uploadFile);
+      const creatorHandle = user?.name ? `@${user.name.replace(/^@/, '')}` : undefined;
+      const uploadedResult = await resultsApi.upload({
         prompt_id: prompt.id,
-        image: uploadFile,
-        caption: uploadCaption || undefined,
+        image: processedFile,
+        caption: uploadCaption ? uploadCaption.trim() : undefined,
+        creator_handle: creatorHandle,
       });
-      setToastMessage(t('promptDetail.resultUploaded'));
+
+      setToastMessage(t('promptDetail.resultUploadedPending') || 'Result uploaded and pending admin approval');
       setShowToast(true);
+
+      // Optimistically add the uploaded result with pending status so the user sees their submission
+      if (uploadedResult && uploadedResult.id) {
+        const newResult: PromptResult = {
+          id: uploadedResult.id,
+          prompt_id: prompt.id,
+          user_id: user?.id ? Number(user.id) : null,
+          image_url: uploadedResult.image_url || uploadPreview || '',
+          caption: uploadCaption ? uploadCaption.trim() : null,
+          creator_handle: creatorHandle ? creatorHandle.replace(/^@/, '') : 'Anonymous',
+          upvotes: 0,
+          has_upvoted: false,
+          status: 'pending',
+          created_at: new Date().toISOString(),
+        };
+        setResults((prev) => [newResult, ...prev.filter((r) => r.id !== uploadedResult.id)]);
+      }
+
       setUploadFile(null);
       setUploadPreview(null);
       setUploadCaption('');
+      if (fileInputRef.current) fileInputRef.current.value = '';
       loadResults();
     } catch (err: any) {
-      setToastMessage(err?.message || t('promptDetail.failedToUpload'));
+      console.error('[PromptDetail] Upload result error:', err);
+      const rawMsg = err?.message || '';
+      const userMessage = (rawMsg && rawMsg !== 'Failed to fetch')
+        ? rawMsg
+        : (t('promptDetail.failedToUpload') || 'Failed to upload result. Please check your network and try again.');
+      setToastMessage(userMessage);
       setShowToast(true);
     } finally {
       setUploading(false);
@@ -292,8 +354,30 @@ const PromptDetail: React.FC = () => {
     if (path.startsWith('/submit')) return 'create';
     if (path.startsWith('/favourites')) return 'saved';
     if (path.startsWith('/profile') || path.startsWith('/settings') || path.startsWith('/my-prompts')) return 'profile';
-    return '';
   })();
+
+  const mockPrompteoPrompt = useMemo(() => {
+    return MOCK_PROMPTS.find((p) => p.id === promptId);
+  }, [promptId]);
+
+  const prompteoPrompt = useMemo(() => {
+    if (mockPrompteoPrompt) return mockPrompteoPrompt;
+    if (rawPrompt) return mapBackendPromptToPrompteo(rawPrompt);
+    return null;
+  }, [mockPrompteoPrompt, rawPrompt]);
+
+  if (prompteoPrompt) {
+    return (
+      <IonPage>
+        <PrompteoPromptDetail
+          prompt={prompteoPrompt}
+          isSaved={isFavourited(prompteoPrompt.id)}
+          onToggleSave={(pid) => toggleFavourite(pid)}
+          onBack={handleBack}
+        />
+      </IonPage>
+    );
+  }
 
   return (
     <IonPage>
@@ -333,9 +417,19 @@ const PromptDetail: React.FC = () => {
       </IonHeader>
 
       <IonContent className="prompt-detail-content">
-        {!prompt ? (
+        {loadingPrompt ? (
           <div style={{ textAlign: 'center', padding: '100px 0' }}>
             <IonSpinner name="crescent" color="primary" />
+          </div>
+        ) : promptNotFound || !prompt ? (
+          <div style={{ padding: '80px 20px', textAlign: 'center' }}>
+            <EmptyState
+              type="error"
+              title="Prompt Not Found"
+              message="The prompt you are looking for does not exist or has been removed."
+              actionLabel="Explore Prompts"
+              onAction={() => navigate('/home')}
+            />
           </div>
         ) : (
         <div className="prompt-detail-container">
@@ -513,7 +607,16 @@ const PromptDetail: React.FC = () => {
               {parseTags(prompt.tags).length > 0 && (
                 <div className="prompt-detail-tags">
                   {parseTags(prompt.tags).map((tag, i) => (
-                    <span key={i} className="prompt-tag">#{translateTag(tag, language)}</span>
+                    <button
+                      key={i}
+                      type="button"
+                      className="prompt-tag prompt-tag--interactive"
+                      onClick={() => navigate(`/search?q=${encodeURIComponent(tag)}`)}
+                      title={`Filter by #${tag}`}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      #{translateTag(tag, language)}
+                    </button>
                   ))}
                 </div>
               )}
@@ -556,7 +659,14 @@ const PromptDetail: React.FC = () => {
                           }}
                         />
                         <div className="result-gallery-item-info">
-                          <div className="result-gallery-item-handle">@{result.creator_handle}</div>
+                          <div className="result-gallery-item-handle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <span>@{result.creator_handle}</span>
+                            {result.status === 'pending' && (
+                              <span style={{ fontSize: '10px', background: 'rgba(234, 179, 8, 0.15)', color: '#facc15', border: '1px solid rgba(234, 179, 8, 0.35)', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                Pending Approval
+                              </span>
+                            )}
+                          </div>
                           {result.caption && (
                             <div className="result-gallery-item-caption" style={{ fontSize: '12px', color: '#cbd5e1', marginTop: '4px', textAlign: 'start' }}>
                               {result.caption}
@@ -610,6 +720,7 @@ const PromptDetail: React.FC = () => {
                         setUploadFile(null);
                         setUploadPreview(null);
                         setUploadCaption('');
+                        if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
                     >
                       <IonIcon icon={closeOutline} />

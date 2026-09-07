@@ -107,3 +107,65 @@ export function getIconForPrompt(prompt: Prompt): string {
   }
   return image;
 }
+
+export async function compressImage(
+  file: File,
+  maxDimension = 1920,
+  quality = 0.85
+): Promise<File> {
+  // If file is already smaller than 1.5MB, no compression needed
+  if (file.size <= 1.5 * 1024 * 1024 && !file.type.includes('heic')) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const fileName = file.name.replace(/\.[^/.]+$/, outputType === 'image/png' ? '.png' : '.jpg');
+            const compressedFile = new File([blob], fileName, {
+              type: outputType,
+              lastModified: Date.now(),
+            });
+            resolve(compressedFile);
+          },
+          file.type === 'image/png' ? 'image/png' : 'image/jpeg',
+          quality
+        );
+      };
+      img.onerror = () => resolve(file);
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => resolve(file);
+    reader.readAsDataURL(file);
+  });
+}

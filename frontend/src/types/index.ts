@@ -29,6 +29,7 @@ export interface Prompt {
   best_models: string | null;
   difficulty: string;
   status: string;
+  is_video?: boolean | number;
   rejection_reason?: string | null;
   approved_at?: string | null;
   image_url?: string;
@@ -77,7 +78,7 @@ export interface TrendDrop {
 export interface PromptResult {
   id: number;
   prompt_id: number;
-  user_id: number;
+  user_id?: number | null;
   image_url: string;
   caption: string | null;
   creator_handle: string;
@@ -100,4 +101,5 @@ export interface ApiResponse<T> {
   data: T;
   message: string | null;
   errors?: Record<string, string>;
+  status?: number;
 }

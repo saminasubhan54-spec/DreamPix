@@ -15,9 +15,9 @@ class ResultService
         $this->repo = $repo;
     }
 
-    public function getByPromptId(int $promptId): array
+    public function getByPromptId(int $promptId, ?int $userId = null): array
     {
-        return $this->repo->findByPromptId($promptId);
+        return $this->repo->findByPromptId($promptId, $userId);
     }
 
     public function find(int $id): ?array

@@ -11,13 +11,13 @@ const config: CapacitorConfig = {
   },
   plugins: {
     StatusBar: {
-      backgroundColor: '#0a0e1a',
+      backgroundColor: '#0B0F19',
       overlaysWebView: true,
       style: 'DARK',
     },
     SplashScreen: {
       launchShowDuration: 2000,
-      backgroundColor: '#0a0e1a',
+      backgroundColor: '#0B0F19',
       showSpinner: false,
     },
   },

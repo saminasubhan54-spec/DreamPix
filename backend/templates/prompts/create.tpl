@@ -97,9 +97,71 @@
                         <textarea class="form-control" id="input_notes" name="input_notes" rows="2" placeholder="Notes for users when providing input parameters...">{ $old.input_notes|default:''|escape}</textarea>
                     </div>
 
-                    <div class="mb-0">
+                    <div class="mb-3">
                         <label for="tags" class="form-label fw-semibold">Tags</label>
                         <input type="text" class="form-control" id="tags" name="tags" value="{$old.tags|default:''|escape}" placeholder="cyberpunk, portrait, 8k, realistic">
+                    </div>
+
+                    <div class="row mt-3 pt-3 border-top">
+                        <div class="col-md-6">
+                            <label for="favourite_count" class="form-label fw-semibold"><i class="bi bi-heart-fill text-danger me-1"></i>Favorites Count</label>
+                            <input type="number" class="form-control" id="favourite_count" name="favourite_count" value="{$old.favourite_count|default:0}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="copy_count" class="form-label fw-semibold"><i class="bi bi-clipboard-check text-primary me-1"></i>Copies Count</label>
+                            <input type="number" class="form-control" id="copy_count" name="copy_count" value="{$old.copy_count|default:0}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Specifications Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold"><i class="bi bi-camera-reels text-primary me-2"></i>Media Type & Video Specifications</h6></div>
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="is_video" class="form-label fw-semibold">Media Type</label>
+                            <select class="form-select" id="is_video" name="is_video">
+                                <option value="0" {if ($old.is_video|default:0) == 0}selected{/if}>📷 Photo Prompt</option>
+                                <option value="1" {if ($old.is_video|default:0) == 1}selected{/if}>🎬 Video Prompt</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="video_aspect_ratio" class="form-label fw-semibold">Aspect Ratio</label>
+                            <select class="form-select" id="video_aspect_ratio" name="video_aspect_ratio">
+                                <option value="9:16" {if ($old.video_aspect_ratio|default:'9:16') === '9:16'}selected{/if}>9:16 (Vertical Reel / TikTok)</option>
+                                <option value="16:9" {if ($old.video_aspect_ratio|default:'') === '16:9'}selected{/if}>16:9 (Landscape Cinematic)</option>
+                                <option value="1:1" {if ($old.video_aspect_ratio|default:'') === '1:1'}selected{/if}>1:1 (Square)</option>
+                                <option value="4:5" {if ($old.video_aspect_ratio|default:'') === '4:5'}selected{/if}>4:5 (Instagram Portrait)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="video_duration" class="form-label fw-semibold">Video Duration</label>
+                            <input type="text" class="form-control" id="video_duration" name="video_duration" value="{$old.video_duration|default:'0:15'|escape}" placeholder="e.g. 0:15">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="camera_motion" class="form-label fw-semibold">Camera Motion</label>
+                            <input type="text" class="form-control" id="camera_motion" name="camera_motion" value="{$old.camera_motion|default:''|escape}" placeholder="e.g. Slow Pan Right, Orbital 360, FPV Zoom">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="framerate" class="form-label fw-semibold">Framerate</label>
+                            <input type="text" class="form-control" id="framerate" name="framerate" value="{$old.framerate|default:'30fps'|escape}" placeholder="e.g. 24fps, 30fps, 60fps">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="seed" class="form-label fw-semibold">Generation Seed</label>
+                            <input type="text" class="form-control" id="seed" name="seed" value="{$old.seed|default:''|escape}" placeholder="e.g. 4829104">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="style" class="form-label fw-semibold">Style Preset</label>
+                            <input type="text" class="form-control" id="style" name="style" value="{$old.style|default:''|escape}" placeholder="e.g. Cinematic, Photorealistic, Cyberpunk">
+                        </div>
                     </div>
                 </div>
             </div>

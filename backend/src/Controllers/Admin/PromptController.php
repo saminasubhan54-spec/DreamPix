@@ -69,10 +69,11 @@ class PromptController
         $query = $request->getQueryParams();
         $search = $query['search'] ?? '';
         $status = $query['status'] ?? '';
+        $type = $query['type'] ?? '';
         $categoryId = !empty($query['category_id']) ? (int) $query['category_id'] : null;
         $page = max(1, (int) ($query['page'] ?? 1));
 
-        $result = $this->promptService->list($search, $status, $categoryId, $page);
+        $result = $this->promptService->list($search, $status, $categoryId, $page, 20, 'newest', $type);
         $categories = $this->categoryService->getForDropdown();
 
         $this->smarty->assign('prompts', $result['items']);
@@ -82,6 +83,7 @@ class PromptController
         $this->smarty->assign('total_pages', $result['total_pages']);
         $this->smarty->assign('search', $search);
         $this->smarty->assign('filter_status', $status);
+        $this->smarty->assign('filter_type', $type);
         $this->smarty->assign('filter_category_id', $categoryId);
         $this->smarty->assign('categories', $categories);
         $this->smarty->assign('admin_name', $_SESSION['admin_name'] ?? 'Admin');

@@ -15,8 +15,14 @@ class ResultRepository
         $this->db = $db;
     }
 
-    public function findByPromptId(int $promptId): array
+    public function findByPromptId(int $promptId, ?int $userId = null): array
     {
+        if ($userId !== null && $userId > 0) {
+            return $this->db->fetchAll(
+                "SELECT * FROM prompt_results WHERE prompt_id = ? AND (status = 'approved' OR user_id = ?) ORDER BY created_at DESC",
+                [$promptId, $userId]
+            );
+        }
         return $this->db->fetchAll(
             "SELECT * FROM prompt_results WHERE prompt_id = ? AND status = 'approved' ORDER BY created_at DESC",
             [$promptId]
@@ -71,7 +77,7 @@ class ResultRepository
 
     public function listForAdmin(?string $status = null, ?string $search = null, int $page = 1, int $perPage = 20): array
     {
-        $where = [];
+        $where = ['r.user_id IS NOT NULL'];
         $params = [];
 
         if (!empty($status) && $status !== 'all') {
@@ -160,11 +166,11 @@ class ResultRepository
 
     public function countByStatus(string $status): int
     {
-        return $this->db->count('prompt_results', 'status = ?', [$status]);
+        return $this->db->count('prompt_results', 'status = ? AND user_id IS NOT NULL', [$status]);
     }
 
     public function countAll(): int
     {
-        return $this->db->count('prompt_results');
+        return $this->db->count('prompt_results', 'user_id IS NOT NULL');
     }
 }

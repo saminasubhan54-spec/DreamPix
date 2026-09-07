@@ -50,12 +50,18 @@ class ErrorMiddleware implements MiddlewareInterface
             ] : [],
         ];
 
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
         $response = new Response($statusCode);
         $response->getBody()->write(json_encode($body, JSON_UNESCAPED_UNICODE));
 
         $this->logError($e);
 
-        return $response->withHeader('Content-Type', 'application/json');
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withHeader('Access-Control-Allow-Origin', $origin)
+            ->withHeader('Access-Control-Allow-Headers', 'X-Requested-With, Content-Type, Accept, Origin, Authorization, Accept-Language, Cache-Control, Pragma')
+            ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS')
+            ->withHeader('Access-Control-Allow-Credentials', 'true');
     }
 
     private function logError(Throwable $e): void
@@ -66,9 +72,13 @@ class ErrorMiddleware implements MiddlewareInterface
         }
 
         $logFile = $logDir . '/error_' . date('Y-m-d') . '.log';
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'CLI';
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
         $message = sprintf(
-            "[%s] %s in %s on line %d\n",
+            "[%s] [%s %s] %s in %s on line %d\n",
             date('Y-m-d H:i:s'),
+            $method,
+            $uri,
             $e->getMessage(),
             $e->getFile(),
             $e->getLine()

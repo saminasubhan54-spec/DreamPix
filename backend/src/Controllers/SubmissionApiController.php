@@ -62,6 +62,8 @@ class SubmissionApiController
             'difficulty' => $data['difficulty'] ?? 'beginner',
             'image_url' => $imageUrl,
             'status' => 'pending', // Local user prompts start with status = pending
+            'copy_count' => 0,
+            'favourite_count' => 0,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s'),
         ];

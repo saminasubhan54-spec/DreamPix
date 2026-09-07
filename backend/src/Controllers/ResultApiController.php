@@ -32,7 +32,19 @@ class ResultApiController
         }
 
         try {
-            $results = $this->resultService->getByPromptId($promptId);
+            $userId = null;
+            $authHeader = $request->getHeaderLine('Authorization');
+            if (!empty($authHeader) && preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
+                try {
+                    $db = new \App\Services\DatabaseService();
+                    $userRepo = new \App\Repositories\UserRepository($db);
+                    $userService = new \App\Services\UserService($userRepo);
+                    $userId = $userService->verifyToken(trim($matches[1]));
+                } catch (\Throwable $ignored) {
+                }
+            }
+
+            $results = $this->resultService->getByPromptId($promptId, $userId);
             return $this->responseService->success(['items' => $results]);
         } catch (\Throwable $e) {
             return $this->responseService->error('Failed to load results', 500);
@@ -56,7 +68,15 @@ class ResultApiController
 
         // Check if a file was uploaded
         $imageFile = $uploadedFiles['image'] ?? $uploadedFiles['image_file'] ?? null;
-        if ($imageFile instanceof \Psr\Http\Message\UploadedFileInterface && $imageFile->getError() === UPLOAD_ERR_OK) {
+        if ($imageFile instanceof \Psr\Http\Message\UploadedFileInterface && $imageFile->getError() !== UPLOAD_ERR_NO_FILE) {
+            $uploadError = $imageFile->getError();
+            if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+                return $this->responseService->error('Uploaded image file exceeds the maximum allowed size (5MB)', 413);
+            }
+            if ($uploadError !== UPLOAD_ERR_OK) {
+                return $this->responseService->error('Image upload failed (error code ' . $uploadError . ')', 400);
+            }
+
             $extension = strtolower(pathinfo($imageFile->getClientFilename() ?? '', PATHINFO_EXTENSION));
             if (empty($extension)) {
                 $clientMediaType = $imageFile->getClientMediaType() ?? '';
@@ -129,11 +149,17 @@ class ResultApiController
             }
         }
 
+        if ($userId === null) {
+            return $this->responseService->error('You must be logged in to upload results.', 401);
+        }
+
         if (empty($creatorHandle)) {
-            $creatorHandle = 'Anonymous';
+            $creatorHandle = '@user';
         }
 
         try {
+            $status = 'pending';
+
             $id = $this->resultService->create([
                 'prompt_id' => $promptId,
                 'user_id' => $userId,
@@ -141,11 +167,21 @@ class ResultApiController
                 'caption' => !empty($data['caption']) ? trim((string) $data['caption']) : null,
                 'creator_handle' => $creatorHandle,
                 'status' => 'pending',
+                'approved_at' => null,
+                'approved_by' => null,
             ]);
+
             return $this->responseService->success([
                 'id' => (int) $id,
+                'prompt_id' => $promptId,
+                'user_id' => $userId,
                 'status' => 'pending',
                 'image_url' => $imageUrl,
+                'caption' => !empty($data['caption']) ? trim((string) $data['caption']) : null,
+                'creator_handle' => $creatorHandle,
+                'upvotes' => 0,
+                'has_upvoted' => false,
+                'created_at' => date('Y-m-d H:i:s'),
             ], 'Result uploaded and pending admin approval', 201);
         } catch (\Throwable $e) {
             return $this->responseService->error('Failed to upload result: ' . $e->getMessage(), 500);
