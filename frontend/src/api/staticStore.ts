@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { AuthResponse, User } from './auth';
 import { Category, CategoryResult, Prompt, SearchResult } from '../types';
 
 const GITHUB_RAW_BASE =
@@ -6,12 +7,19 @@ const GITHUB_RAW_BASE =
 
 const LIVE_FETCH_TIMEOUT_MS = 4000;
 
+const LOCAL_USERS_KEY = 'dreampix_local_users';
+const LOCAL_SESSION_KEY = 'dreampix_local_session_user_id';
+const LOCAL_PROMPTS_KEY = 'dreampix_local_prompts';
+
+interface StoredLocalUser extends User {
+  password: string;
+}
+
 let cachedCategories: Category[] | null = null;
 let cachedPrompts: Prompt[] | null = null;
 
 /**
- * Returns true when the app should load data from live GitHub JSON + bundled static JSON
- * instead of calling a PHP backend API.
+ * Returns true when the app should use local/GitHub JSON mode instead of a PHP backend API.
  */
 export function shouldUseStaticData(): boolean {
   const staticEnv = (import.meta as any).env?.VITE_STATIC_MODE;
@@ -37,8 +45,46 @@ export function shouldUseStaticData(): boolean {
   return false;
 }
 
+function readJsonStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonStorage(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function sanitizeUser(u: StoredLocalUser): User {
+  const { password: _pw, ...safe } = u;
+  return safe;
+}
+
+function getLocalSessionUserId(): number | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+    if (!raw) return null;
+    const id = parseInt(raw, 10);
+    return Number.isFinite(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function getLocalPromptsList(): Prompt[] {
+  const list = readJsonStorage<Prompt[]>(LOCAL_PROMPTS_KEY, []);
+  return Array.isArray(list) ? list : [];
+}
+
 async function fetchJsonWithFallback<T>(filename: string): Promise<T> {
-  // Refresh cache-buster every 5 minutes so newly added GitHub prompts appear quickly
   const cacheBucket = Math.floor(Date.now() / (5 * 60 * 1000));
   const remoteBase =
     ((import.meta as any).env?.VITE_STATIC_DATA_URL || '').trim().replace(/\/+$/, '') ||
@@ -78,11 +124,26 @@ async function loadCategories(): Promise<Category[]> {
   return cachedCategories;
 }
 
-async function loadPrompts(): Promise<Prompt[]> {
+async function loadRemotePrompts(): Promise<Prompt[]> {
   if (cachedPrompts) return cachedPrompts;
   const data = await fetchJsonWithFallback<Prompt[]>('prompts.json');
   cachedPrompts = Array.isArray(data) ? data : [];
   return cachedPrompts;
+}
+
+async function loadAllPrompts(): Promise<Prompt[]> {
+  const [remote, local] = await Promise.all([
+    loadRemotePrompts(),
+    Promise.resolve(getLocalPromptsList()),
+  ]);
+  const sessionUserId = getLocalSessionUserId();
+  const localPublished = local
+    .filter((p) => p.status === 'published' || p.status === 'approved')
+    .map((p) => ({
+      ...p,
+      is_owner: sessionUserId !== null && Number(p.user_id) === Number(sessionUserId),
+    }));
+  return [...localPublished, ...remote];
 }
 
 function stripEmoji(value: string): string {
@@ -90,11 +151,247 @@ function stripEmoji(value: string): string {
 }
 
 export const staticStore = {
+  // ── Local Auth ──────────────────────────────────────────────────────────────
+  registerLocal(data: {
+    name: string;
+    email: string;
+    password: string;
+    bio?: string;
+  }): { success: boolean; data?: AuthResponse; message?: string } {
+    const name = (data.name || '').trim();
+    const email = (data.email || '').trim().toLowerCase();
+    const password = (data.password || '').trim();
+    if (!name || !email || !password) {
+      return { success: false, message: 'Please fill in name, email and password' };
+    }
+    if (password.length < 6) {
+      return { success: false, message: 'Password must be at least 6 characters' };
+    }
+
+    const users = readJsonStorage<StoredLocalUser[]>(LOCAL_USERS_KEY, []);
+    if (users.some((u) => u.email.toLowerCase() === email)) {
+      return { success: false, message: 'An account with this email already exists' };
+    }
+
+    const nextId = users.reduce((max, u) => Math.max(max, u.id), 0) + 1;
+    const handle = '@' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const newUser: StoredLocalUser = {
+      id: nextId,
+      name,
+      username: handle || `@user${nextId}`,
+      email,
+      password,
+      bio: (data.bio || '').trim() || 'AI Prompt Enthusiast',
+      status: 'active',
+      created_at: new Date().toISOString(),
+    };
+
+    users.push(newUser);
+    writeJsonStorage(LOCAL_USERS_KEY, users);
+    try {
+      localStorage.setItem(LOCAL_SESSION_KEY, String(newUser.id));
+    } catch {}
+
+    const token = `dreampix-local-${newUser.id}`;
+    return {
+      success: true,
+      data: { user: sanitizeUser(newUser), token },
+    };
+  },
+
+  loginLocal(data: {
+    email: string;
+    password: string;
+  }): { success: boolean; data?: AuthResponse; message?: string } {
+    const email = (data.email || '').trim().toLowerCase();
+    const password = (data.password || '').trim();
+    const users = readJsonStorage<StoredLocalUser[]>(LOCAL_USERS_KEY, []);
+    const found = users.find((u) => u.email.toLowerCase() === email && u.password === password);
+    if (!found) {
+      return { success: false, message: 'Invalid email or password' };
+    }
+    try {
+      localStorage.setItem(LOCAL_SESSION_KEY, String(found.id));
+    } catch {}
+    return {
+      success: true,
+      data: { user: sanitizeUser(found), token: `dreampix-local-${found.id}` },
+    };
+  },
+
+  getProfileLocal(): { success: boolean; data?: User; message?: string } {
+    const id = getLocalSessionUserId();
+    if (!id) return { success: false, message: 'Not logged in' };
+    const users = readJsonStorage<StoredLocalUser[]>(LOCAL_USERS_KEY, []);
+    const found = users.find((u) => u.id === id);
+    if (!found) return { success: false, message: 'User not found' };
+    return { success: true, data: sanitizeUser(found) };
+  },
+
+  updateProfileLocal(data: {
+    name?: string;
+    email?: string;
+    bio?: string;
+    avatar?: string;
+  }): { success: boolean; data?: User; message?: string } {
+    const id = getLocalSessionUserId();
+    if (!id) return { success: false, message: 'Not logged in' };
+    const users = readJsonStorage<StoredLocalUser[]>(LOCAL_USERS_KEY, []);
+    const idx = users.findIndex((u) => u.id === id);
+    if (idx === -1) return { success: false, message: 'User not found' };
+
+    const updated: StoredLocalUser = {
+      ...users[idx],
+      ...(data.name !== undefined ? { name: data.name.trim() } : {}),
+      ...(data.email !== undefined ? { email: data.email.trim().toLowerCase() } : {}),
+      ...(data.bio !== undefined ? { bio: data.bio.trim() } : {}),
+      ...(data.avatar !== undefined ? { avatar: data.avatar } : {}),
+    };
+    users[idx] = updated;
+    writeJsonStorage(LOCAL_USERS_KEY, users);
+    return { success: true, data: sanitizeUser(updated) };
+  },
+
+  logoutLocal(): void {
+    try {
+      localStorage.removeItem(LOCAL_SESSION_KEY);
+    } catch {}
+  },
+
+  // ── Local User Prompts ──────────────────────────────────────────────────────
+  async submitPromptLocal(data: {
+    title: string;
+    prompt_body: string;
+    negative_prompt?: string;
+    category_id: number;
+    tags?: string;
+    input_requirement?: string;
+    best_models?: string;
+    difficulty?: string;
+    image_url?: string;
+  }): Promise<{ id: number }> {
+    const userId = getLocalSessionUserId();
+    if (!userId) {
+      throw new Error('Please log in to submit a prompt');
+    }
+    const categories = await loadCategories();
+    const cat = categories.find((c) => Number(c.id) === Number(data.category_id));
+    const localPrompts = getLocalPromptsList();
+    const nextId = Math.max(10000, ...localPrompts.map((p) => Number(p.id) || 0)) + 1;
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+    const newPrompt: Prompt = {
+      id: nextId,
+      user_id: userId,
+      title: data.title.trim(),
+      prompt_body: data.prompt_body.trim(),
+      negative_prompt: data.negative_prompt?.trim() || '',
+      category_id: Number(data.category_id),
+      category_name: cat?.name || 'General',
+      tags: data.tags?.trim() || '',
+      input_requirement: data.input_requirement || 'none',
+      input_notes: null,
+      best_models: data.best_models?.trim() || 'Midjourney v6, Flux.1',
+      difficulty: data.difficulty || 'beginner',
+      status: 'published',
+      image_url: data.image_url?.trim() || '',
+      created_at: now,
+      updated_at: now,
+      is_owner: true,
+      copy_count: 0,
+      favourite_count: 0,
+    };
+
+    localPrompts.unshift(newPrompt);
+    writeJsonStorage(LOCAL_PROMPTS_KEY, localPrompts);
+    return { id: nextId };
+  },
+
+  getUserPromptsLocal(status?: string, page = 1, perPage = 20): SearchResult {
+    const userId = getLocalSessionUserId();
+    if (!userId) {
+      return { items: [], pagination: { total: 0, page: 1, per_page: perPage, total_pages: 1 } };
+    }
+    let items = getLocalPromptsList()
+      .filter((p) => Number(p.user_id) === Number(userId))
+      .map((p) => ({ ...p, is_owner: true }));
+
+    if (status && status !== 'all') {
+      if (status === 'approved' || status === 'published') {
+        items = items.filter((p) => p.status === 'approved' || p.status === 'published');
+      } else {
+        items = items.filter((p) => p.status === status);
+      }
+    }
+
+    const total = items.length;
+    const totalPages = Math.max(1, Math.ceil(total / Math.max(1, perPage)));
+    const offset = (Math.max(1, page) - 1) * Math.max(1, perPage);
+    return {
+      items: items.slice(offset, offset + perPage),
+      pagination: { total, page, per_page: perPage, total_pages: totalPages },
+    };
+  },
+
+  async updateUserPromptLocal(
+    id: number,
+    data: {
+      title?: string;
+      prompt_body?: string;
+      negative_prompt?: string;
+      category_id?: number;
+      tags?: string;
+      input_requirement?: string;
+      best_models?: string;
+      difficulty?: string;
+      image_url?: string;
+    }
+  ): Promise<Prompt> {
+    const userId = getLocalSessionUserId();
+    const localPrompts = getLocalPromptsList();
+    const idx = localPrompts.findIndex(
+      (p) => Number(p.id) === Number(id) && (!userId || Number(p.user_id) === Number(userId))
+    );
+    if (idx === -1) {
+      throw new Error('Prompt not found');
+    }
+    const categories = await loadCategories();
+    const nextCatId = data.category_id ?? localPrompts[idx].category_id;
+    const cat = categories.find((c) => Number(c.id) === Number(nextCatId));
+
+    const updated: Prompt = {
+      ...localPrompts[idx],
+      ...(data.title !== undefined ? { title: data.title } : {}),
+      ...(data.prompt_body !== undefined ? { prompt_body: data.prompt_body } : {}),
+      ...(data.negative_prompt !== undefined ? { negative_prompt: data.negative_prompt } : {}),
+      ...(data.category_id !== undefined ? { category_id: data.category_id, category_name: cat?.name || localPrompts[idx].category_name } : {}),
+      ...(data.tags !== undefined ? { tags: data.tags } : {}),
+      ...(data.input_requirement !== undefined ? { input_requirement: data.input_requirement } : {}),
+      ...(data.best_models !== undefined ? { best_models: data.best_models } : {}),
+      ...(data.difficulty !== undefined ? { difficulty: data.difficulty } : {}),
+      ...(data.image_url !== undefined ? { image_url: data.image_url } : {}),
+      updated_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      is_owner: true,
+    };
+    localPrompts[idx] = updated;
+    writeJsonStorage(LOCAL_PROMPTS_KEY, localPrompts);
+    return updated;
+  },
+
+  deleteUserPromptLocal(id: number): void {
+    const userId = getLocalSessionUserId();
+    const localPrompts = getLocalPromptsList();
+    const filtered = localPrompts.filter(
+      (p) => !(Number(p.id) === Number(id) && (!userId || Number(p.user_id) === Number(userId)))
+    );
+    writeJsonStorage(LOCAL_PROMPTS_KEY, filtered);
+  },
+
+  // ── Catalog & Feed ──────────────────────────────────────────────────────────
   async getCategories(page = 1, perPage = 20): Promise<CategoryResult> {
     const all = await loadCategories();
-    const prompts = await loadPrompts();
+    const prompts = await loadAllPrompts();
 
-    // Attach prompt_count dynamically if missing
     const counts = new Map<number, number>();
     for (const p of prompts) {
       if (p.category_id) {
@@ -142,7 +439,7 @@ export const staticStore = {
     search?: string;
     sort?: string;
   } = {}): Promise<SearchResult> {
-    const allPrompts = await loadPrompts();
+    const allPrompts = await loadAllPrompts();
     const allCategories = await loadCategories();
 
     let filtered = [...allPrompts];
@@ -227,7 +524,7 @@ export const staticStore = {
   },
 
   async getPromptById(id: number): Promise<Prompt> {
-    const all = await loadPrompts();
+    const all = await loadAllPrompts();
     const found = all.find((p) => Number(p.id) === Number(id));
     if (!found) {
       const err: any = new Error('Prompt not found');

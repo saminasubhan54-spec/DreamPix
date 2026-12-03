@@ -64,7 +64,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import { useTranslation, I18nProvider } from './i18n/context';
 import { useAuth } from './context/AuthContext';
-import { shouldUseStaticData } from './api/staticStore';
 
 const TabLayout: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +72,6 @@ const TabLayout: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [showAuthToast, setShowAuthToast] = useState(false);
-  const isStaticMode = shouldUseStaticData();
 
   const triggerAuthToast = useCallback(() => {
     setShowAuthToast(false);
@@ -112,17 +110,15 @@ const TabLayout: React.FC = () => {
           <IonIcon icon={apps} />
           <IonLabel>{t('nav.explore')}</IonLabel>
         </IonTabButton>
-        {!isStaticMode && (
-          <IonTabButton tab="create" selected={pathname === '/submit'} onClick={() => handleTabClick('/submit', true)}>
-            <IonIcon icon={createOutline} />
-            <IonLabel>{t('nav.create')}</IonLabel>
-          </IonTabButton>
-        )}
-        <IonTabButton tab="favourites" selected={pathname === '/favourites'} onClick={() => handleTabClick('/favourites', !isStaticMode)}>
+        <IonTabButton tab="create" selected={pathname === '/submit'} onClick={() => handleTabClick('/submit', true)}>
+          <IonIcon icon={createOutline} />
+          <IonLabel>{t('nav.create')}</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="favourites" selected={pathname === '/favourites'} onClick={() => navigate('/favourites')}>
           <IonIcon icon={heart} />
           <IonLabel>{t('nav.saved')}</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="profile" selected={pathname.startsWith('/profile')} onClick={() => handleTabClick('/profile', !isStaticMode)}>
+        <IonTabButton tab="profile" selected={pathname.startsWith('/profile')} onClick={() => navigate('/profile')}>
           <IonIcon icon={person} />
           <IonLabel>{t('nav.profile')}</IonLabel>
         </IonTabButton>

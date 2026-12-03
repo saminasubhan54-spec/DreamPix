@@ -12,7 +12,6 @@ import {
   closeOutline, checkmarkCircle
 } from 'ionicons/icons';
 import { appStorage } from '../utils/storage';
-import { shouldUseStaticData } from '../api/staticStore';
 import { useTranslation, LANGUAGES, Language } from '../i18n/context';
 import { ChatGptIcon, GeminiIcon, ClaudeIcon, GrokIcon } from '../components/PrompteoPromptDetail';
 import Footer from '../components/Footer';
@@ -165,23 +164,21 @@ const Settings: React.FC = () => {
 
       <IonContent className="settings-content">
         <div className="settings-container">
-          {!shouldUseStaticData() && (
-            <div className="settings-section">
-              <h3 className="settings-section-title">{t('settings.account')}</h3>
-              <IonList className="settings-list">
-                <IonItem button detail={false} className="settings-item" onClick={() => navigate('/edit-profile')}>
-                  <IonIcon icon={personOutline} slot="start" />
-                  <IonLabel>{t('settings.editProfile')}</IonLabel>
-                  <IonIcon icon={chevronForwardOutline} slot="end" className="settings-chevron" />
-                </IonItem>
-                <IonItem button detail={false} className="settings-item" onClick={() => setShowDeleteAlert(true)}>
-                  <IonIcon icon={trashOutline} slot="start" color="danger" />
-                  <IonLabel color="danger">{t('settings.deleteAccount')}</IonLabel>
-                  <IonIcon icon={chevronForwardOutline} slot="end" className="settings-chevron-danger" />
-                </IonItem>
-              </IonList>
-            </div>
-          )}
+          <div className="settings-section">
+            <h3 className="settings-section-title">{t('settings.account')}</h3>
+            <IonList className="settings-list">
+              <IonItem button detail={false} className="settings-item" onClick={() => navigate('/edit-profile')}>
+                <IonIcon icon={personOutline} slot="start" />
+                <IonLabel>{t('settings.editProfile')}</IonLabel>
+                <IonIcon icon={chevronForwardOutline} slot="end" className="settings-chevron" />
+              </IonItem>
+              <IonItem button detail={false} className="settings-item" onClick={() => setShowDeleteAlert(true)}>
+                <IonIcon icon={trashOutline} slot="start" color="danger" />
+                <IonLabel color="danger">{t('settings.deleteAccount')}</IonLabel>
+                <IonIcon icon={chevronForwardOutline} slot="end" className="settings-chevron-danger" />
+              </IonItem>
+            </IonList>
+          </div>
 
           <div className="settings-section">
             <h3 className="settings-section-title">{t('settings.preferences')}</h3>
