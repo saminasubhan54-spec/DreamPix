@@ -124,7 +124,7 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
 }) => {
   // ── States ──
   const [copyCount, setCopyCount] = useState<number>(prompt.copies || 0);
-  const [isGenerated, setIsGenerated] = useState<boolean>(false);
+  const [isGenerated, setIsGenerated] = useState<boolean>(true);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generationProgress, setGenerationProgress] = useState<number>(0);
   const [copiedPrompt, setCopiedPrompt] = useState<boolean>(false);
@@ -327,7 +327,7 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
   useEffect(() => {
     setImgSrc(prompt.imageUrl);
     setImageLoaded(false);
-    setIsGenerated(false);
+    setIsGenerated(true);
     setIsGenerating(false);
     setGenerationProgress(0);
     setShowNegative(false);
@@ -451,7 +451,7 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
 
   // ── Quick Launch Web Intents ──
   const handleLaunchAI = (platform: 'chatgpt' | 'gemini' | 'claude' | 'grok') => {
-    // Ensure prompt is copied
+    // Copy prompt in parallel without delaying the user-gesture window.open
     copyText(prompt.prompt);
 
     const encodedPrompt = encodeURIComponent(
@@ -467,7 +467,7 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
         brandName = 'ChatGPT';
         break;
       case 'gemini':
-        targetUrl = `https://gemini.google.com/app?prompt=${encodedPrompt}`;
+        targetUrl = `https://gemini.google.com/app`;
         brandName = 'Google Gemini';
         break;
       case 'claude':
@@ -482,9 +482,17 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
 
     showToast(`Opening ${brandName}... (Prompt copied to clipboard)`);
 
-    setTimeout(() => {
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
-    }, 350);
+    // Must open synchronously inside click handler so mobile WebView & browsers do not block it
+    const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      const a = document.createElement('a');
+      a.href = targetUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   };
 
   const negativePromptText = prompt.negativePrompt || DEFAULT_NEGATIVE_PROMPT;
