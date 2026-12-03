@@ -12,7 +12,7 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label">Application Name</label>
-                <input type="text" class="form-control" value="Prompteo" disabled>
+                <input type="text" class="form-control" value="DreamPix" disabled>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Application URL</label>

@@ -5,7 +5,7 @@ const Footer: React.FC = () => {
   return (
     <footer className="app-footer">
       <div className="app-footer-divider" />
-      <p className="app-footer-text">Prompteo &copy; {new Date().getFullYear()}</p>
+      <p className="app-footer-text">DreamPix &copy; {new Date().getFullYear()}</p>
     </footer>
   );
 };

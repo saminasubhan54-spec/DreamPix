@@ -23,7 +23,7 @@ const About: React.FC = () => {
           </div>
 
           <div className="about-hero">
-            <div className="about-logo">Prompteo</div>
+            <div className="about-logo">DreamPix</div>
             <p className="about-tagline">{t('about.tagline')}</p>
           </div>
 

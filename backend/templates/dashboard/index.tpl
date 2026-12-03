@@ -98,7 +98,7 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body">
                 <h5 class="card-title">Getting Started</h5>
-                <p class="text-muted mb-3">Welcome to Prompteo Admin. Here's what you can do:</p>
+                <p class="text-muted mb-3">Welcome to DreamPix Admin. Here's what you can do:</p>
                 <ul class="list-unstyled">
                     <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i> Create and manage prompt categories</li>
                     <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i> Add new prompts with full metadata</li>

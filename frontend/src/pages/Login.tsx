@@ -58,13 +58,16 @@ const Login: React.FC = () => {
               <div className="auth-logo-glow" />
               <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" className="auth-logo-svg">
                 <rect width="60" height="60" rx="16" fill="url(#login-brand-grad)" />
-                <path d="M18 20h24v4H18zM18 28h18v4H18zM18 36h22v4H18z" fill="white" opacity="0.95" />
-                <circle cx="42" cy="38" r="8" fill="white" opacity="0.25" />
-                <path d="M40 38l2 2 4-4" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
+                <rect x="11" y="14" width="38" height="32" rx="10" fill="white" fillOpacity="0.16" stroke="white" strokeWidth="3.2" />
+                <circle cx="30" cy="31" r="8.5" stroke="white" strokeWidth="2.8" />
+                <circle cx="30" cy="31" r="3.8" fill="white" />
+                <circle cx="18" cy="21" r="1.8" fill="white" fillOpacity="0.9" />
+                <path d="M46 10L47.3 13.7L51 15L47.3 16.3L46 20L44.7 16.3L41 15L44.7 13.7L46 10Z" fill="white" />
                 <defs>
                   <linearGradient id="login-brand-grad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#6366f1" />
-                    <stop offset="1" stopColor="#a855f7" />
+                    <stop stopColor="#4F46E5" />
+                    <stop offset="0.55" stopColor="#8B5CF6" />
+                    <stop offset="1" stopColor="#06B6D4" />
                   </linearGradient>
                 </defs>
               </svg>

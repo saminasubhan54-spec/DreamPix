@@ -198,10 +198,10 @@ export const appStorage = {
   async getUserProfile(): Promise<{ username: string; email: string; bio: string; avatar: string; promptsCount: number; publishedCount: number }> {
     const profile = await storage.getObject<{ username: string; email: string; bio: string; avatar: string; promptsCount: number; publishedCount: number }>(STORAGE_KEYS.USER_PROFILE);
     return profile || {
-      username: 'Prompteo User',
-      email: 'user@prompteo.com',
+      username: 'DreamPix User',
+      email: 'user@dreampix.com',
       bio: 'AI Prompt Enthusiast',
-      avatar: 'P',
+      avatar: 'D',
       promptsCount: 0,
       publishedCount: 0,
     };

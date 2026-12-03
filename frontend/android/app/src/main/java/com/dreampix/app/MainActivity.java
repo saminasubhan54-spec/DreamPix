@@ -1,4 +1,4 @@
-package com.prompteo.app;
+package com.dreampix.app;
 
 import com.getcapacitor.BridgeActivity;
 

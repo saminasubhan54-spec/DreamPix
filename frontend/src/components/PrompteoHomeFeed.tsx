@@ -187,8 +187,8 @@ export const PrompteoHeader: React.FC<PrompteoHeaderProps> = ({
             <IonIcon icon={sparkles} />
           </div>
           <div className="prompteo-brand-text">
-            <h1 className="prompteo-brand-title">Prompteo</h1>
-            <p className="prompteo-brand-subtitle">AI Photo &amp; Video Prompts</p>
+            <h1 className="prompteo-brand-title">DreamPix</h1>
+            <p className="prompteo-brand-subtitle">AI Photo Prompts</p>
           </div>
         </div>
       </div>

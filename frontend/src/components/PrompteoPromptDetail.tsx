@@ -937,7 +937,7 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
                           </div>
                           <div className="prompteo-ad-text-group">
                             <div className="prompteo-ad-headline-row">
-                              <h4 className="prompteo-ad-title">Prompteo Pro: Ultra AI Suite</h4>
+                              <h4 className="prompteo-ad-title">DreamPix Pro: Ultra AI Suite</h4>
                               <span className="prompteo-ad-verified-tag">PRO</span>
                             </div>
                             <p className="prompteo-ad-desc">
@@ -959,7 +959,7 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
                         <button
                           type="button"
                           className="prompteo-ad-cta-btn"
-                          onClick={() => showToast('Prompteo Pro: Trial unlocked!')}
+                          onClick={() => showToast('DreamPix Pro: Trial unlocked!')}
                         >
                           <span>Upgrade Now</span>
                         </button>

@@ -181,10 +181,10 @@ const Splash: React.FC<SplashProps> = ({ onComplete, durationMs = 2700 }) => {
           </div>
         </div>
 
-        {/* Typography Section: Neon Prompteo Title & Subtitle */}
+        {/* Typography Section: Neon DreamPix Title & Subtitle */}
         <div className="prompteo-splash-typography">
-          <h1 className="prompteo-splash-title">Prompteo</h1>
-          <p className="prompteo-splash-subtitle">AI Photo &amp; Video Prompts</p>
+          <h1 className="prompteo-splash-title">DreamPix</h1>
+          <p className="prompteo-splash-subtitle">AI Photo Prompts</p>
         </div>
       </div>
 
