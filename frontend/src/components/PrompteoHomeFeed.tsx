@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { IonIcon } from '@ionic/react';
 import {
   heart,
@@ -846,8 +847,8 @@ export const PrompteoHomeFeed: React.FC<PrompteoHomeFeedProps> = ({
         )}
       </div>
 
-      {/* Interactive Prompt Detail Modal Screen */}
-      {selectedPrompt && (
+      {/* Interactive Prompt Detail Modal Screen (Portaled to body so IonContent/IonRefresher never trap scroll) */}
+      {selectedPrompt && typeof document !== 'undefined' && createPortal(
         <div
           className="prompteo-modal-overlay"
           onClick={() => setSelectedPrompt(null)}
@@ -867,7 +868,8 @@ export const PrompteoHomeFeed: React.FC<PrompteoHomeFeedProps> = ({
               isModal={true}
             />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

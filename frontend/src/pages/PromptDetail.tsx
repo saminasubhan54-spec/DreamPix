@@ -369,12 +369,14 @@ const PromptDetail: React.FC = () => {
   if (prompteoPrompt) {
     return (
       <IonPage>
-        <PrompteoPromptDetail
-          prompt={prompteoPrompt}
-          isSaved={isFavourited(prompteoPrompt.id)}
-          onToggleSave={(pid) => toggleFavourite(pid)}
-          onBack={handleBack}
-        />
+        <IonContent className="prompt-detail-content" fullscreen>
+          <PrompteoPromptDetail
+            prompt={prompteoPrompt}
+            isSaved={isFavourited(prompteoPrompt.id)}
+            onToggleSave={(pid) => toggleFavourite(pid)}
+            onBack={handleBack}
+          />
+        </IonContent>
       </IonPage>
     );
   }
