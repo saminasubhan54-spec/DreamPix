@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { useFavourites } from '../hooks/useFavourites';
 import { appStorage } from '../utils/storage';
 import { promptsApi } from '../api';
+import { shouldUseStaticData } from '../api/staticStore';
 import { useTranslation } from '../i18n/context';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
@@ -22,6 +23,7 @@ const Profile: React.FC = () => {
   const { favourites } = useFavourites();
   const { t } = useTranslation();
   const { user, logout, loading: authLoading } = useAuth();
+  const isStaticMode = shouldUseStaticData();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [promptsCount, setPromptsCount] = useState<number>(0);
   const [publishedCount, setPublishedCount] = useState<number>(0);
@@ -57,9 +59,9 @@ const Profile: React.FC = () => {
     return '@' + (name || 'user').toLowerCase().replace(/\s+/g, '');
   };
 
-  const displayName = user?.name || t('profile.guestUser');
-  const displayBio = user?.bio || (user ? t('profile.bioDefault') : t('profile.guestSubtitle'));
-  if (authLoading) {
+  const displayName = user?.name || (isStaticMode ? t('profile.userName') : t('profile.guestUser'));
+  const displayBio = user?.bio || (user || isStaticMode ? t('profile.bioDefault') : t('profile.guestSubtitle'));
+  if (authLoading && !isStaticMode) {
     return (
       <IonPage>
         <IonContent className="profile-content" fullscreen>
@@ -71,7 +73,7 @@ const Profile: React.FC = () => {
     );
   }
 
-  const displayAvatar = user?.name ? user.name.charAt(0).toUpperCase() : 'G';
+  const displayAvatar = user?.name ? user.name.charAt(0).toUpperCase() : (isStaticMode ? 'D' : 'G');
 
   return (
     <IonPage>
@@ -86,7 +88,7 @@ const Profile: React.FC = () => {
             <h1 className="profile-name">{displayName}</h1>
             <p className={user ? "profile-handle" : "profile-handle-guest"}>{user ? handleHandle(displayName) : displayBio}</p>
 
-            {!user ? (
+            {!user && !isStaticMode ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '0 20px', maxWidth: '300px', margin: '16px auto 0' }}>
                 <IonButton expand="block" fill="solid" onClick={() => navigate('/login')}>
                   <IonIcon icon={logInOutline} slot="start" />
@@ -97,9 +99,9 @@ const Profile: React.FC = () => {
                   {t('auth.registerBtn')}
                 </IonButton>
               </div>
-            ) : (
+            ) : user ? (
               <p style={{ color: '#94a3b8', fontSize: '13px', marginTop: '4px' }}>{user.email}</p>
-            )}
+            ) : null}
 
             {user && (
               <div className="profile-stats">
@@ -124,26 +126,30 @@ const Profile: React.FC = () => {
           <div className="profile-section">
             <h3 className="profile-section-title">{t('profile.quickActions')}</h3>
             <IonList className="profile-list">
-              {user ? (
-                <IonItem button onClick={() => navigate('/edit-profile')} className="profile-list-item">
-                  <IonIcon icon={personOutline} slot="start" />
-                  <IonLabel>{t('settings.editProfile')}</IonLabel>
-                </IonItem>
-              ) : (
-                <IonItem button onClick={() => navigate('/login')} className="profile-list-item">
-                  <IonIcon icon={logInOutline} slot="start" />
-                  <IonLabel>{t('profile.loginRegister')}</IonLabel>
-                </IonItem>
+              {!isStaticMode && (
+                <>
+                  {user ? (
+                    <IonItem button onClick={() => navigate('/edit-profile')} className="profile-list-item">
+                      <IonIcon icon={personOutline} slot="start" />
+                      <IonLabel>{t('settings.editProfile')}</IonLabel>
+                    </IonItem>
+                  ) : (
+                    <IonItem button onClick={() => navigate('/login')} className="profile-list-item">
+                      <IonIcon icon={logInOutline} slot="start" />
+                      <IonLabel>{t('profile.loginRegister')}</IonLabel>
+                    </IonItem>
+                  )}
+                  <IonItem button onClick={() => navigate('/submit')} className="profile-list-item">
+                    <IonIcon icon={createOutline} slot="start" />
+                    <IonLabel>{t('profile.submitPrompt')}</IonLabel>
+                  </IonItem>
+                  <IonItem button onClick={() => navigate(user ? '/my-prompts' : '/login')} className="profile-list-item">
+                    <IonIcon icon={documentTextOutline} slot="start" />
+                    <IonLabel>{t('profile.myPrompts')}</IonLabel>
+                    {user && <IonNote slot="end">{promptsCount}</IonNote>}
+                  </IonItem>
+                </>
               )}
-              <IonItem button onClick={() => navigate('/submit')} className="profile-list-item">
-                <IonIcon icon={createOutline} slot="start" />
-                <IonLabel>{t('profile.submitPrompt')}</IonLabel>
-              </IonItem>
-              <IonItem button onClick={() => navigate(user ? '/my-prompts' : '/login')} className="profile-list-item">
-                <IonIcon icon={documentTextOutline} slot="start" />
-                <IonLabel>{t('profile.myPrompts')}</IonLabel>
-                {user && <IonNote slot="end">{promptsCount}</IonNote>}
-              </IonItem>
               <IonItem button onClick={() => navigate('/favourites')} className="profile-list-item">
                 <IonIcon icon={heartOutline} slot="start" />
                 <IonLabel>{t('profile.savedPrompts')}</IonLabel>

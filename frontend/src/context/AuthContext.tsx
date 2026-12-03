@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, loginApi, registerApi, getProfileApi, updateProfileApi } from '../api/auth';
+import { shouldUseStaticData } from '../api/staticStore';
 
 interface AuthContextType {
   user: User | null;
@@ -35,6 +36,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshProfile = async () => {
+    if (shouldUseStaticData()) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     const currentToken = localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token');
     if (!currentToken) {
       setUser(null);

@@ -1,0 +1,200 @@
+[
+  {
+    "id": 11,
+    "name": "Love & Couple",
+    "slug": "love-couple",
+    "description": "Romantic, engagement, wedding, and aesthetic South Asian couple photography prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 1,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-09-07 17:22:56"
+  },
+  {
+    "id": 9,
+    "name": "Realistic Portraits",
+    "slug": "realistic-portraits",
+    "description": "Lifelike portrait prompts for AI photo generation",
+    "icon": "",
+    "status": "active",
+    "sort_order": 1,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-09-01 12:34:47"
+  },
+  {
+    "id": 57,
+    "name": "Girls",
+    "slug": "girls",
+    "description": "Aesthetic portraits, ethnic silk sarees, and candid lifestyle prompts for South Asian women & girls",
+    "icon": "person",
+    "status": "active",
+    "sort_order": 2,
+    "created_at": "2026-09-07 14:57:40",
+    "updated_at": "2026-09-07 17:22:56"
+  },
+  {
+    "id": 58,
+    "name": "Boys",
+    "slug": "boys",
+    "description": "Royal sherwanis, moody street style, and handsome portrait prompts for South Asian men & boys",
+    "icon": "person",
+    "status": "active",
+    "sort_order": 3,
+    "created_at": "2026-09-07 14:57:40",
+    "updated_at": "2026-09-07 17:22:56"
+  },
+  {
+    "id": 59,
+    "name": "Cars",
+    "slug": "cars",
+    "description": "Hypercars, sports cars, classic vintage automobiles, and cinematic vehicle rolling shots",
+    "icon": "car-sport",
+    "status": "active",
+    "sort_order": 4,
+    "created_at": "2026-09-07 14:57:40",
+    "updated_at": "2026-09-07 17:22:56"
+  },
+  {
+    "id": 12,
+    "name": "Profile Pictures",
+    "slug": "profile-pictures",
+    "description": "Professional and creative profile photo prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 4,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 13,
+    "name": "Professional Headshots",
+    "slug": "professional-headshots",
+    "description": "Business and professional headshot prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 5,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 60,
+    "name": "Video Prompts",
+    "slug": "video-prompts",
+    "description": "Dynamic AI video generation prompts for Runway Gen-3, Luma Dream Machine, Sora, and Kling",
+    "icon": "videocam",
+    "status": "active",
+    "sort_order": 5,
+    "created_at": "2026-09-07 14:57:40",
+    "updated_at": "2026-09-07 17:22:56"
+  },
+  {
+    "id": 10,
+    "name": "Cinematic Photography",
+    "slug": "cinematic-photography",
+    "description": "Movie-grade anamorphic cinematic scenes, dramatic lighting, and film noir aesthetics",
+    "icon": null,
+    "status": "active",
+    "sort_order": 6,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-09-07 17:22:56"
+  },
+  {
+    "id": 14,
+    "name": "Fashion & Editorial",
+    "slug": "fashion-editorial",
+    "description": "High fashion and editorial photography prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 6,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 16,
+    "name": "Festival & Seasonal",
+    "slug": "festival-seasonal",
+    "description": "Holiday and seasonal celebration prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 8,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 17,
+    "name": "Anime & Cartoon",
+    "slug": "anime-cartoon",
+    "description": "Anime and cartoon style character prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 9,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 18,
+    "name": "3D Characters",
+    "slug": "3d-characters",
+    "description": "3D rendered character and avatar prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 10,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 19,
+    "name": "Travel & Outdoor",
+    "slug": "travel-outdoor",
+    "description": "Travel photography and outdoor adventure prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 11,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 20,
+    "name": "Pets & Animals",
+    "slug": "pets-animals",
+    "description": "Pet and wildlife photography prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 12,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-09-07 11:09:27"
+  },
+  {
+    "id": 21,
+    "name": "Interior & Architecture",
+    "slug": "interior-architecture",
+    "description": "Interior design and architecture photo prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 13,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 22,
+    "name": "Wallpapers",
+    "slug": "wallpapers",
+    "description": "Desktop and mobile wallpaper prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 14,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  },
+  {
+    "id": 23,
+    "name": "Social Media Content",
+    "slug": "social-media-content",
+    "description": "Instagram, TikTok and social media photo prompts",
+    "icon": null,
+    "status": "active",
+    "sort_order": 15,
+    "created_at": "2026-08-27 09:03:10",
+    "updated_at": "2026-08-27 09:03:10"
+  }
+]

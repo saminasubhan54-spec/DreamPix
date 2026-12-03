@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { shouldUseStaticData, staticStore } from './staticStore';
 import { Prompt, SearchResult } from '../types';
 
 export const promptsApi = {
@@ -10,6 +11,9 @@ export const promptsApi = {
     search?: string;
     sort?: string;
   } = {}): Promise<SearchResult> {
+    if (shouldUseStaticData()) {
+      return staticStore.getPrompts(params);
+    }
     const searchParams = new URLSearchParams();
     if (params.page) searchParams.set('page', String(params.page));
     if (params.perPage) searchParams.set('per_page', String(params.perPage));
@@ -18,10 +22,17 @@ export const promptsApi = {
     if (params.search) searchParams.set('search', params.search);
     if (params.sort) searchParams.set('sort', params.sort);
 
-    const response = await apiClient.get<SearchResult>(
-      `/prompts?${searchParams.toString()}`
-    );
-    return response.data;
+    try {
+      const response = await apiClient.get<SearchResult>(
+        `/prompts?${searchParams.toString()}`
+      );
+      if (response.success && response.data) {
+        return response.data;
+      }
+    } catch {
+      // Fallback to static data
+    }
+    return staticStore.getPrompts(params);
   },
 
   async getUserPrompts(status?: string, page = 1, perPage = 20): Promise<SearchResult> {
@@ -65,28 +76,59 @@ export const promptsApi = {
   },
 
   async getById(id: number): Promise<Prompt> {
-    const response = await apiClient.get<Prompt>(`/prompts/${id}`);
-    if (!response.success || !response.data) {
-      const error: any = new Error(response.message || 'Prompt not found');
-      error.status = response.status;
-      throw error;
+    if (shouldUseStaticData()) {
+      return staticStore.getPromptById(id);
     }
-    return response.data;
+    try {
+      const response = await apiClient.get<Prompt>(`/prompts/${id}`);
+      if (response.success && response.data) {
+        return response.data;
+      }
+      if (response.status && response.status < 500) {
+        const error: any = new Error(response.message || 'Prompt not found');
+        error.status = response.status;
+        throw error;
+      }
+    } catch (err: any) {
+      if (err?.status && err.status < 500) throw err;
+    }
+    return staticStore.getPromptById(id);
   },
 
   async search(query: string, page = 1): Promise<SearchResult> {
-    const response = await apiClient.get<SearchResult>(
-      `/prompts/search?q=${encodeURIComponent(query)}&page=${page}`
-    );
-    return response.data;
+    if (shouldUseStaticData()) {
+      return staticStore.getPrompts({ search: query, page });
+    }
+    try {
+      const response = await apiClient.get<SearchResult>(
+        `/prompts/search?q=${encodeURIComponent(query)}&page=${page}`
+      );
+      if (response.success && response.data) {
+        return response.data;
+      }
+    } catch {
+      // Fallback to static data
+    }
+    return staticStore.getPrompts({ search: query, page });
   },
 
   async getTrending(): Promise<Prompt[]> {
-    const response = await apiClient.get<{ items: Prompt[] }>('/trending');
-    return response.data.items || [];
+    if (shouldUseStaticData()) {
+      return staticStore.getTrending();
+    }
+    try {
+      const response = await apiClient.get<{ items: Prompt[] }>('/trending');
+      if (response.success && response.data?.items) {
+        return response.data.items;
+      }
+    } catch {
+      // Fallback to static data
+    }
+    return staticStore.getTrending();
   },
 
   async favourite(id: number): Promise<{ favourite_count: number; copy_count: number } | null> {
+    if (shouldUseStaticData()) return null;
     try {
       const response = await apiClient.post<{ favourite_count: number; copy_count: number }>(
         `/prompts/${id}/favourite`
@@ -98,6 +140,7 @@ export const promptsApi = {
   },
 
   async unfavourite(id: number): Promise<{ favourite_count: number; copy_count: number } | null> {
+    if (shouldUseStaticData()) return null;
     try {
       const response = await apiClient.delete<{ favourite_count: number; copy_count: number }>(
         `/prompts/${id}/favourite`
@@ -109,6 +152,7 @@ export const promptsApi = {
   },
 
   async copy(id: number): Promise<{ favourite_count: number; copy_count: number } | null> {
+    if (shouldUseStaticData()) return null;
     try {
       const response = await apiClient.post<{ favourite_count: number; copy_count: number }>(
         `/prompts/${id}/copy`

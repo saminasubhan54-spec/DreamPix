@@ -1,8 +1,12 @@
 import { apiClient } from './client';
+import { shouldUseStaticData } from './staticStore';
 import { PromptResult } from '../types';
 
 export const resultsApi = {
   async getByPromptId(promptId: number): Promise<PromptResult[]> {
+    if (shouldUseStaticData()) {
+      return [];
+    }
     const response = await apiClient.get<{ items: PromptResult[] }>(
       `/prompts/${promptId}/results`
     );
