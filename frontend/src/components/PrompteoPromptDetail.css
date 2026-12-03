@@ -633,9 +633,6 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 16px;
-  max-height: 260px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .prompteo-revealed-text {
@@ -854,13 +851,15 @@
 
 .prompteo-action-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 @media (min-width: 480px) {
   .prompteo-action-row {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -868,8 +867,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: 7px;
+  padding: 11px 10px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: 14px;
   background: #141929;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -927,13 +929,14 @@
 }
 
 .prompteo-brand-name {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: -0.1px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 1;
+  min-width: 0;
   text-align: left;
 }
 
@@ -1024,9 +1027,17 @@
 
 .prompteo-ad-body {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
+}
+
+@media (min-width: 460px) {
+  .prompteo-ad-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 .prompteo-ad-creative-wrap {
@@ -1034,6 +1045,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+  flex: 1;
 }
 
 .prompteo-ad-icon-box {
