@@ -148,36 +148,32 @@ class UserService
 
     public function verifyToken(string $token): ?int
     {
-        try {
-            $decoded = base64_decode($token, true);
-            if (!$decoded) return null;
+        $decoded = base64_decode($token, true);
+        if (!$decoded) return null;
 
-            $parts = explode(':', $decoded);
-            if (count($parts) !== 4) return null;
+        $parts = explode(':', $decoded);
+        if (count($parts) !== 4) return null;
 
-            [$userIdStr, $timeStr, $expirationStr, $hash] = $parts;
-            $userId = (int) $userIdStr;
-            $issuedAt = (int) $timeStr;
-            $expiration = (int) $expirationStr;
-            if ($userId <= 0 || $issuedAt > time() || $expiration <= time() || $expiration <= $issuedAt) {
-                return null;
-            }
-            $payload = $userIdStr . ':' . $timeStr . ':' . $expirationStr;
-
-            $expectedHash = hash_hmac('sha256', $payload, $this->secretKey);
-            if (!hash_equals($expectedHash, $hash)) {
-                return null;
-            }
-
-            $user = $this->userRepo->findById($userId);
-            if ($user === null || ($user['status'] ?? 'active') !== 'active') {
-                return null;
-            }
-
-            return $userId;
-        } catch (\Throwable $e) {
+        [$userIdStr, $timeStr, $expirationStr, $hash] = $parts;
+        $userId = (int) $userIdStr;
+        $issuedAt = (int) $timeStr;
+        $expiration = (int) $expirationStr;
+        if ($userId <= 0 || $issuedAt > time() || $expiration <= time() || $expiration <= $issuedAt) {
             return null;
         }
+        $payload = $userIdStr . ':' . $timeStr . ':' . $expirationStr;
+
+        $expectedHash = hash_hmac('sha256', $payload, $this->secretKey);
+        if (!hash_equals($expectedHash, $hash)) {
+            return null;
+        }
+
+        $user = $this->userRepo->findById($userId);
+        if ($user === null || ($user['status'] ?? 'active') !== 'active') {
+            return null;
+        }
+
+        return $userId;
     }
 
     private function formatUser(array $user): array
