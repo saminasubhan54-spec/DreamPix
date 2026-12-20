@@ -6,10 +6,8 @@ import {
   IonApp,
   IonIcon,
   IonLabel,
-  IonRouterOutlet,
   IonTabBar,
   IonTabButton,
-  IonTabs,
   IonToast,
   setupIonicReact
 } from '@ionic/react';
@@ -35,7 +33,6 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import Splash from './pages/Splash';
-import Onboarding from './pages/Onboarding';
 import Home from './pages/Home';
 import Categories from './pages/Categories';
 import CategoryList from './pages/CategoryList';
@@ -173,11 +170,7 @@ const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <Navigate to="/home" replace /> },
-], {
-  future: {
-    v7_relativeSplatPath: true,
-  },
-});
+]);
 
 const App: React.FC = () => {
   const [showSplash, setShowSplash] = useState<boolean>(true);
@@ -201,7 +194,7 @@ const App: React.FC = () => {
               backgroundColor: '#0B0F19',
             }}
           >
-            <RouterProvider router={router} future={{ v7_startTransition: true }} />
+            <RouterProvider router={router} />
           </div>
 
           {showSplash && (
