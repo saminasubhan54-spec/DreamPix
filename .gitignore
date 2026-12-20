@@ -33,3 +33,7 @@ composer.phar
 
 # Phinx
 /backend/.phinx/
+
+# Android release signing (never commit these)
+/frontend/android/upload-keystore.jks
+/frontend/android/keystore-info.txt

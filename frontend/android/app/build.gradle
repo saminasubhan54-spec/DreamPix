@@ -3,12 +3,18 @@ apply plugin: 'com.android.application'
 android {
     namespace = "com.dreampix.app"
     compileSdk = rootProject.ext.compileSdkVersion
+
+    // Release signing. The keystore is injected by CI or stored locally as
+    // upload-keystore.jks; release artifacts must never be silently unsigned.
+    def releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: "${project.rootDir}/upload-keystore.jks"
+    def releaseKeystore = file(releaseKeystorePath)
+
     defaultConfig {
         applicationId "com.dreampix.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +22,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+
+    signingConfigs {
+        release {
+            storeFile releaseKeystore
+            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ''
+            keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: 'dreampix'
+            keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: ''
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 }
