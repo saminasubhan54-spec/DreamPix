@@ -109,8 +109,8 @@ class UserController
                 $errors['email'] = 'A user with this email address already exists';
             }
         }
-        if (empty($password) || strlen($password) < 6) {
-            $errors['password'] = 'Password must be at least 6 characters long';
+        if (empty($password) || strlen($password) < 8) {
+            $errors['password'] = 'Password must be at least 8 characters long';
         }
 
         if (!empty($errors)) {

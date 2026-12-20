@@ -31,11 +31,8 @@ class UserAuthMiddleware implements MiddlewareInterface
         $authHeader = $request->getHeaderLine('Authorization');
         $token = null;
 
-        if (!empty($authHeader) && preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
+        if (preg_match('/^Bearer\s+(\S+)$/i', trim($authHeader), $matches)) {
             $token = trim($matches[1]);
-        } else {
-            $queryParams = $request->getQueryParams();
-            $token = $queryParams['token'] ?? null;
         }
 
         if (empty($token)) {

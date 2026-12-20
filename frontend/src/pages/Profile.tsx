@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   IonPage, IonContent, IonList, IonItem, IonLabel, IonIcon,
-  IonNote, IonAlert, IonButton, IonSpinner
+  IonNote, IonAlert, IonButton, IonSpinner, IonToast
 } from '@ionic/react';
 import {
   personOutline, settingsOutline, heartOutline, documentTextOutline,
@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { useFavourites } from '../hooks/useFavourites';
 import { appStorage } from '../utils/storage';
 import { promptsApi } from '../api';
+import { deleteAccountApi } from '../api/auth';
 import { useTranslation } from '../i18n/context';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
@@ -25,6 +26,8 @@ const Profile: React.FC = () => {
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [promptsCount, setPromptsCount] = useState<number>(0);
   const [publishedCount, setPublishedCount] = useState<number>(0);
+  const [deleteError, setDeleteError] = useState('');
+  const [showDeleteError, setShowDeleteError] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -45,11 +48,16 @@ const Profile: React.FC = () => {
 
   const handleDeleteAccount = async () => {
     try {
+      const response = await deleteAccountApi();
+      if (!response.success) {
+        throw new Error(response.message || 'Unable to delete your account');
+      }
       logout();
       await appStorage.clearAll();
       navigate('/home');
-    } catch {
-      navigate('/home');
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Unable to delete your account');
+      setShowDeleteError(true);
     }
   };
 
@@ -214,6 +222,13 @@ const Profile: React.FC = () => {
             },
           ]}
           onDidDismiss={() => setShowDeleteAlert(false)}
+        />
+        <IonToast
+          isOpen={showDeleteError}
+          message={deleteError}
+          duration={4000}
+          color="danger"
+          onDidDismiss={() => setShowDeleteError(false)}
         />
       </IonContent>
     </IonPage>

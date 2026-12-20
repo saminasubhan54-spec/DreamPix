@@ -43,7 +43,7 @@ class AuthApiController
             $code = $e->getCode() && $e->getCode() >= 400 && $e->getCode() <= 599 ? (int)$e->getCode() : 500;
             return $this->response->error($e->getMessage(), $code, $e->getErrors());
         } catch (\Throwable $e) {
-            return $this->response->error($e->getMessage(), 500);
+            return $this->response->error('Unable to register right now. Please try again later.', 500);
         }
     }
 
@@ -62,7 +62,7 @@ class AuthApiController
             $code = $e->getCode() && $e->getCode() >= 400 && $e->getCode() <= 599 ? (int)$e->getCode() : 500;
             return $this->response->error($e->getMessage(), $code, $e->getErrors());
         } catch (\Throwable $e) {
-            return $this->response->error($e->getMessage(), 500);
+            return $this->response->error('Unable to log in right now. Please try again later.', 500);
         }
     }
 

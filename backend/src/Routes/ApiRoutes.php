@@ -10,6 +10,7 @@ use App\Controllers\PromptApiController;
 use App\Controllers\ResultApiController;
 use App\Controllers\SubmissionApiController;
 use App\Controllers\ImageToPromptController;
+use App\Controllers\AiVideoController;
 use App\Controllers\AuthApiController;
 use App\Controllers\UserApiController;
 use App\Middleware\UserAuthMiddleware;
@@ -30,6 +31,7 @@ class ApiRoutes
         $app->get('/api/v1/user/profile', [UserApiController::class, 'getProfile'])->add(new UserAuthMiddleware());
         $app->put('/api/v1/user/profile', [UserApiController::class, 'updateProfile'])->add(new UserAuthMiddleware());
         $app->post('/api/v1/user/profile', [UserApiController::class, 'updateProfile'])->add(new UserAuthMiddleware());
+        $app->delete('/api/v1/user/account', [UserApiController::class, 'deleteAccount'])->add(new UserAuthMiddleware());
         $app->get('/api/v1/user/prompts', [UserApiController::class, 'getPrompts'])->add(new UserAuthMiddleware());
         $app->post('/api/v1/user/prompts', [SubmissionApiController::class, 'store'])->add(new UserAuthMiddleware());
         $app->put('/api/v1/user/prompts/{id}', [UserApiController::class, 'updatePrompt'])->add(new UserAuthMiddleware());
@@ -74,6 +76,11 @@ class ApiRoutes
         $app->post('/api/v1/submissions', [SubmissionApiController::class, 'store'])->add(new UserAuthMiddleware());
 
         // Image to Prompt
-        $app->post('/api/v1/image-to-prompt', [ImageToPromptController::class, 'generate']);
+        $app->post('/api/v1/image-to-prompt', [ImageToPromptController::class, 'generate'])->add(new UserAuthMiddleware());
+
+        // AI video generation (Pollinations proxy)
+        $app->post('/api/v1/ai-video', [AiVideoController::class, 'generate']);
+        $app->get('/api/v1/ai-video/{id}/file', [AiVideoController::class, 'file']);
+        $app->get('/api/v1/ai-video/{id}', [AiVideoController::class, 'status']);
     }
 }

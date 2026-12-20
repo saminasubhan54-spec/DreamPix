@@ -54,6 +54,7 @@ import ImageToPrompt from './pages/ImageToPrompt';
 import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
+import MediaStudio from './pages/MediaStudio';
 
 setupIonicReact({
   animated: false,
@@ -150,6 +151,7 @@ const router = createBrowserRouter([
       { path: 'search', element: <Search /> },
       { path: 'trending', element: <TrendDrop /> },
       { path: 'image-to-prompt', element: <ImageToPrompt /> },
+      { path: 'studio', element: <MediaStudio /> },
       { path: 'about', element: <About /> },
       { path: 'privacy', element: <PrivacyPolicy /> },
       { path: 'terms', element: <TermsOfService /> },

@@ -1,0 +1,942 @@
+.studio-content {
+  --background: #0f172a;
+}
+
+.studio-back {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 22px;
+  padding: 8px;
+}
+
+.studio-title {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.studio-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 40px;
+}
+
+.studio-intro {
+  position: relative;
+  overflow: hidden;
+  margin: 4px 0 18px;
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(236, 72, 153, 0.18), transparent 38%),
+    linear-gradient(135deg, #1d2340, #111a2e 72%);
+  padding: 22px 20px;
+}
+
+.studio-intro > span {
+  color: #c4b5fd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.studio-intro h1 {
+  margin: 9px 0 6px;
+  color: #fff;
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.studio-intro p {
+  max-width: 480px;
+  margin: 0;
+  color: #aab6cb;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.studio-segment {
+  margin-bottom: 16px;
+  --background: #172033;
+  border-radius: 14px;
+}
+
+.studio-segment ion-segment-button {
+  --color: #94a3b8;
+  --color-checked: #fff;
+  --indicator-color: #7c3aed;
+  min-height: 48px;
+}
+
+.studio-segment ion-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.studio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.studio-upload {
+  width: 100%;
+  min-height: 280px;
+  border: 2px dashed rgba(139, 92, 246, 0.42);
+  border-radius: 24px;
+  background: rgba(139, 92, 246, 0.07);
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.studio-upload ion-icon {
+  font-size: 44px;
+  color: #a78bfa;
+}
+
+.studio-upload h3 {
+  margin: 12px 0 4px;
+  color: #fff;
+}
+
+.studio-upload p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.photo-preview,
+.video-preview {
+  width: 100%;
+  max-height: 430px;
+  border-radius: 20px;
+  background: #080d17;
+  overflow: hidden;
+}
+
+.photo-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.photo-preview img {
+  max-width: 100%;
+  max-height: 430px;
+  object-fit: contain;
+  transition: filter 100ms ease, transform 180ms ease;
+}
+
+.video-preview {
+  display: block;
+  height: auto;
+  max-height: 430px;
+  object-fit: cover;
+}
+
+.video-preview-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #080d17;
+}
+
+.video-preview-stage .video-preview {
+  border-radius: 0;
+}
+
+.media-text-overlay {
+  position: absolute;
+  z-index: 2;
+  right: 8%;
+  bottom: 14%;
+  left: 8%;
+  color: #fff;
+  font-size: clamp(18px, 5vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px #000;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.photo-preview .media-text-overlay {
+  bottom: 12%;
+  max-height: 35%;
+  overflow: hidden;
+}
+
+.video-text-overlay {
+  bottom: 15%;
+}
+
+.studio-controls {
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 18px;
+  background: #172033;
+  padding: 12px 16px;
+}
+
+.studio-controls label {
+  display: block;
+  color: #cbd5e1;
+  font-size: 13px;
+  margin: 4px 0 2px;
+}
+
+.studio-controls label b {
+  float: right;
+  color: #a78bfa;
+}
+
+.studio-controls ion-range {
+  --bar-height: 4px;
+  --bar-background: #334155;
+  --bar-background-active: #8b5cf6;
+  --knob-background: #a78bfa;
+  --knob-size: 18px;
+  padding-top: 6px;
+  padding-bottom: 4px;
+}
+
+.speed-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.speed-options button {
+  min-height: 38px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+.speed-options button.active {
+  border-color: #8b5cf6;
+  background: #5b21b6;
+  color: #fff;
+}
+
+.studio-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.studio-actions ion-button {
+  --border-radius: 12px;
+  min-height: 46px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.overlay-controls {
+  display: grid;
+  gap: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 16px;
+  background: #121c30;
+  padding: 14px;
+}
+
+.overlay-controls label {
+  display: grid;
+  gap: 7px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.overlay-controls input[type="text"],
+.overlay-controls select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0 11px;
+}
+
+.overlay-controls input[type="text"]::placeholder {
+  color: #64748b;
+}
+
+.overlay-style-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.overlay-opacity b {
+  justify-self: end;
+  color: #a78bfa;
+}
+
+.overlay-opacity ion-range {
+  --bar-height: 4px;
+  --bar-background: #334155;
+  --bar-background-active: #8b5cf6;
+  --knob-background: #a78bfa;
+  --knob-size: 18px;
+  padding: 6px 0 0;
+}
+
+.template-section {
+  display: grid;
+  gap: 10px;
+}
+
+.template-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.template-heading strong {
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.template-heading span {
+  color: #94a3b8;
+  font-size: 11px;
+  text-align: right;
+}
+
+.template-list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+}
+
+.template-list::-webkit-scrollbar {
+  display: none;
+}
+
+.template-chip {
+  flex: 0 0 auto;
+  min-height: 38px;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  background: #172033;
+  color: #cbd5e1;
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.template-chip.active {
+  border-color: #a78bfa;
+  background: rgba(124, 58, 237, 0.3);
+  color: #fff;
+}
+
+.custom-template-label {
+  align-self: center;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.music-controls {
+  display: grid;
+  gap: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px;
+  background: #121c30;
+  padding: 14px;
+}
+
+.music-controls-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.music-controls-heading > ion-icon {
+  flex: 0 0 auto;
+  color: #c4b5fd;
+  font-size: 22px;
+}
+
+.music-controls-heading > div {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+
+.music-controls-heading strong {
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.music-controls-heading span,
+.music-track-name {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.music-controls-heading small {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.music-controls-heading ion-button {
+  --border-radius: 10px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.music-track-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-preview {
+  width: 100%;
+  height: 36px;
+}
+
+.music-volume {
+  display: block;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.music-volume b {
+  float: right;
+  color: #a78bfa;
+}
+
+.music-volume ion-range {
+  --bar-height: 4px;
+  --bar-background: #334155;
+  --bar-background-active: #8b5cf6;
+  --knob-background: #a78bfa;
+  --knob-size: 18px;
+  padding: 8px 0 0;
+}
+
+.audio-original-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.audio-original-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: #8b5cf6;
+}
+
+.photo-video-export {
+  display: grid;
+  gap: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px;
+  background: #121c30;
+  padding: 14px;
+}
+
+.photo-video-export label {
+  display: grid;
+  gap: 7px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.photo-video-export select {
+  min-height: 42px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0 10px;
+}
+
+.photo-video-export ion-button {
+  --background: linear-gradient(135deg, #7c3aed, #db2777);
+  --border-radius: 12px;
+  min-height: 48px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.ai-photo-panel {
+  padding: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 20px;
+  background: #121c30;
+}
+
+.ai-photo-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-photo-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  background: rgba(139, 92, 246, 0.2);
+  color: #c4b5fd;
+  font-size: 22px;
+}
+
+.ai-photo-heading h2 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 18px;
+}
+
+.ai-photo-heading p,
+.ai-photo-note,
+.ai-photo-loading {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.ai-photo-prompt {
+  --background: #0f172a;
+  --border-color: #334155;
+  --border-radius: 12px;
+  --color: #f8fafc;
+  --highlight-color-focused: #a78bfa;
+  --placeholder-color: #64748b;
+  min-height: 130px;
+}
+
+.ai-photo-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ai-photo-options label {
+  display: grid;
+  gap: 7px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.ai-photo-options select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0 10px;
+}
+
+.ai-photo-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-photo-presets span {
+  width: 100%;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ai-photo-presets button {
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  color: #ddd6fe;
+  padding: 8px 11px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.ai-generate-button {
+  --background: linear-gradient(135deg, #7c3aed, #db2777);
+  --border-radius: 12px;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.ai-photo-result {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-photo-result img {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  background: #080d17;
+}
+
+.ai-photo-result ion-button {
+  --border-radius: 12px;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .studio-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =========================================================
+   Studio tabs: photo editor, video editor, AI video
+   ========================================================= */
+
+.studio-tab-panel {
+  display: block;
+}
+
+.studio-tab-panel[hidden] {
+  display: none !important;
+}
+
+/* ---------- Photo canvas preview ---------- */
+
+.studio-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 430px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 16px;
+  background: #080d17;
+}
+
+/* ---------- Generic sub panels ---------- */
+
+.studio-subpanel {
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 18px;
+  background: #172033;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.subpanel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.subpanel-title ion-icon {
+  color: #a78bfa;
+  font-size: 18px;
+}
+
+.studio-subpanel label {
+  display: block;
+  color: #cbd5e1;
+  font-size: 13px;
+  margin: 4px 0 2px;
+}
+
+.studio-subpanel label b {
+  float: right;
+  color: #a78bfa;
+}
+
+.studio-subpanel ion-range {
+  --bar-height: 4px;
+  --bar-background: #334155;
+  --bar-background-active: #8b5cf6;
+  --knob-background: #a78bfa;
+  --knob-size: 18px;
+  padding-top: 6px;
+  padding-bottom: 4px;
+}
+
+.studio-hint {
+  margin: 4px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* ---------- Chip style option buttons ---------- */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.chip ion-icon {
+  font-size: 16px;
+}
+
+.chip.active {
+  border-color: #8b5cf6;
+  background: #5b21b6;
+  color: #fff;
+}
+
+/* ---------- Overlay (text / sticker) editor ---------- */
+
+.overlay-card {
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 14px;
+  background: #101a2d;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.overlay-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.icon-btn {
+  border: 0;
+  background: transparent;
+  color: #f87171;
+  font-size: 18px;
+  padding: 4px 6px;
+}
+
+.studio-text-input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.color-row input[type='color'] {
+  width: 54px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+}
+
+/* ---------- Select style option grids ---------- */
+
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option-grid label {
+  display: grid;
+  gap: 7px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.option-grid select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0 10px;
+}
+
+.ai-options-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* ---------- Video preview frame ---------- */
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  max-height: 480px;
+  margin: 0 auto;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #080d17;
+  container-type: inline-size;
+}
+
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 480px;
+  background: #080d17;
+}
+
+.video-frame video.fit-cover {
+  object-fit: cover;
+}
+
+.video-frame video.fit-contain {
+  object-fit: contain;
+}
+
+.video-overlay-text {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 92%;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Progress ---------- */
+
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #0f172a;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed, #db2777);
+  transition: width 200ms ease;
+}
+
+.progress-fill.progress-indeterminate {
+  width: 40%;
+  animation: studio-progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes studio-progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+/* ---------- AI video result ---------- */
+
+.ai-video-result {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-video-result video {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  background: #080d17;
+}
+
+.ai-video-result .studio-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- Three button action rows (photo / video editors) ---------- */
+
+.studio-actions-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ---------- Segment on small screens ---------- */
+
+@media (max-width: 480px) {
+  .studio-segment ion-segment-button {
+    min-height: 44px;
+  }
+
+  .studio-segment ion-label {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .studio-segment ion-icon {
+    font-size: 16px;
+  }
+
+  .ai-options-grid,
+  .option-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-actions-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .studio-actions-3 ion-button:last-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, loginApi, registerApi, getProfileApi, updateProfileApi } from '../api/auth';
-import { staticStore } from '../api/staticStore';
 
 interface AuthContextType {
   user: User | null;
@@ -20,7 +19,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token') || null;
+    return sessionStorage.getItem('prompteo_auth_token');
   });
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,15 +27,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const saveToken = (newToken: string | null) => {
     setToken(newToken);
     if (newToken) {
-      localStorage.setItem('prompteo_auth_token', newToken);
+      sessionStorage.setItem('prompteo_auth_token', newToken);
     } else {
-      localStorage.removeItem('prompteo_auth_token');
-      localStorage.removeItem('promptdeck_auth_token');
+      sessionStorage.removeItem('prompteo_auth_token');
     }
   };
 
   const refreshProfile = async () => {
-    const currentToken = localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token');
+    const currentToken = sessionStorage.getItem('prompteo_auth_token');
     if (!currentToken) {
       setUser(null);
       setLoading(false);
@@ -50,17 +48,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(res.data);
       } else {
         setUser(null);
-        saveToken(null);
+        setError(res.message || 'Unable to load your profile');
+        if (res.status === 401) saveToken(null);
       }
-    } catch {
+    } catch (err) {
       setUser(null);
-      saveToken(null);
+      setError(err instanceof Error ? err.message : 'Unable to load your profile');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    localStorage.removeItem('dreampix_local_users');
+    localStorage.removeItem('dreampix_local_session_user_id');
+    localStorage.removeItem('prompteo_auth_token');
+    localStorage.removeItem('promptdeck_auth_token');
     refreshProfile();
   }, []);
 
@@ -79,8 +82,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLoading(false);
         return false;
       }
-    } catch (err: any) {
-      setError(err?.message || 'Login failed due to a network error');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed due to a network error');
       setLoading(false);
       return false;
     }
@@ -101,15 +104,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLoading(false);
         return false;
       }
-    } catch (err: any) {
-      setError(err?.message || 'Registration failed due to a network error');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Registration failed due to a network error');
       setLoading(false);
       return false;
     }
   };
 
   const logout = () => {
-    staticStore.logoutLocal();
     saveToken(null);
     setUser(null);
     setError(null);
@@ -126,8 +128,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setError(res.message || 'Failed to update profile');
         return false;
       }
-    } catch (err: any) {
-      setError(err?.message || 'Failed to update profile');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update profile');
       return false;
     }
   };

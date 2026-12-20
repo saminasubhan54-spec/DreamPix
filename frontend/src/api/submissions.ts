@@ -1,5 +1,4 @@
 import { apiClient } from './client';
-import { shouldUseStaticData, staticStore } from './staticStore';
 
 export const submissionsApi = {
   async submit(data: {
@@ -13,9 +12,6 @@ export const submissionsApi = {
     difficulty?: string;
     image_url?: string;
   }): Promise<{ id: number }> {
-    if (shouldUseStaticData()) {
-      return staticStore.submitPromptLocal(data);
-    }
     const response = await apiClient.post<{ id: number }>('/submissions', data);
     if (!response.success || !response.data) {
       throw new Error(response.message || 'Failed to submit prompt');

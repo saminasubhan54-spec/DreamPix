@@ -34,13 +34,13 @@ const Login: React.FC = () => {
     setLocalError(null);
     clearError();
 
-    if (!email.trim() || !password.trim()) {
+    if (!email.trim() || !password) {
       setLocalError(t('auth.fillEmailPassword'));
       return;
     }
 
     setSubmitting(true);
-    const success = await login(email.trim(), password.trim());
+    const success = await login(email.trim(), password);
     setSubmitting(false);
 
     if (success) {

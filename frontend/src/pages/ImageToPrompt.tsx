@@ -6,6 +6,7 @@ import {
 import { arrowBackOutline, cameraOutline, copyOutline, refreshOutline } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 import { imageToPromptApi } from '../api';
+import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../i18n/context';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import Footer from '../components/Footer';
@@ -14,6 +15,7 @@ import './ImageToPrompt.css';
 const ImageToPrompt: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { t } = useTranslation();
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -32,7 +34,7 @@ const ImageToPrompt: React.FC = () => {
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       setToastMessage(t('imageToPrompt.imageTooLarge'));
       setShowToast(true);
       return;
@@ -46,8 +48,20 @@ const ImageToPrompt: React.FC = () => {
 
   const handleGenerate = async () => {
     if (!selectedImage) return;
-    const imageName = selectedImage.name.replace(/\.[^/.]+$/, '');
-    setGeneratedPrompt(`A high-resolution photograph inspired by ${imageName}. Vibrant lighting, fine artistic details, 8k resolution, cinematic atmosphere.`);
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setLoading(true);
+    try {
+      const result = await imageToPromptApi.generate(selectedImage);
+      setGeneratedPrompt(result.prompt);
+    } catch (error) {
+      setToastMessage(error instanceof Error ? error.message : 'Image analysis failed. Please try again.');
+      setShowToast(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCopyPrompt = async () => {

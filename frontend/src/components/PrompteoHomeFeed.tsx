@@ -16,6 +16,9 @@ import {
   copyOutline,
   sparklesOutline,
   eyeOutline,
+  imageOutline,
+  musicalNotesOutline,
+  arrowForwardOutline,
 } from 'ionicons/icons';
 import './PrompteoHomeFeed.css';
 import PrompteoPromptDetail from './PrompteoPromptDetail';
@@ -58,6 +61,7 @@ export interface PrompteoHomeFeedProps {
   onPromptClick?: (prompt: PrompteoPrompt) => void;
   onFavoritesClick?: () => void;
   onProfileClick?: () => void;
+  onStudioClick?: () => void;
   onSearchSubmit?: (query: string) => void;
   initialCategory?: string;
   savedPromptIds?: number[];
@@ -166,12 +170,14 @@ export interface PrompteoHeaderProps {
   savedCount?: number;
   onFavoritesClick?: () => void;
   onProfileClick?: () => void;
+  onStudioClick?: () => void;
 }
 
 export const PrompteoHeader: React.FC<PrompteoHeaderProps> = ({
   searchQuery,
   onSearchChange,
   onSearchSubmit,
+  onStudioClick,
 }) => {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -192,6 +198,10 @@ export const PrompteoHeader: React.FC<PrompteoHeaderProps> = ({
             <p className="prompteo-brand-subtitle">AI Photo Prompts</p>
           </div>
         </div>
+        <button type="button" className="prompteo-studio-button" onClick={onStudioClick} aria-label="Open Media Studio">
+          <IonIcon icon={sparkles} />
+          <span>Studio</span>
+        </button>
       </div>
 
       {/* Compact Search Input Field */}
@@ -457,6 +467,7 @@ export const PrompteoHomeFeed: React.FC<PrompteoHomeFeedProps> = ({
   onPromptClick,
   onFavoritesClick,
   onProfileClick,
+  onStudioClick,
   onSearchSubmit,
   initialCategory = 'Trending 🔥',
   savedPromptIds,
@@ -729,7 +740,29 @@ export const PrompteoHomeFeed: React.FC<PrompteoHomeFeedProps> = ({
         savedCount={localSavedIds.size}
         onFavoritesClick={onFavoritesClick}
         onProfileClick={onProfileClick}
+        onStudioClick={onStudioClick}
       />
+
+      <section className="prompteo-studio-promo" aria-label="Photo and video editing studio">
+        <div className="prompteo-studio-promo-copy">
+          <div className="prompteo-studio-promo-icon">
+            <IonIcon icon={sparkles} />
+          </div>
+          <div>
+            <span className="prompteo-studio-promo-eyebrow">CREATIVE STUDIO</span>
+            <h2>Edit photos &amp; videos</h2>
+            <p>Templates, filters, text and your own music.</p>
+          </div>
+        </div>
+        <div className="prompteo-studio-promo-features" aria-hidden="true">
+          <span><IonIcon icon={imageOutline} /> Photo</span>
+          <span><IonIcon icon={videocam} /> Video</span>
+          <span><IonIcon icon={musicalNotesOutline} /> Music</span>
+        </div>
+        <button type="button" className="prompteo-studio-promo-button" onClick={onStudioClick}>
+          Start editing <IonIcon icon={arrowForwardOutline} />
+        </button>
+      </section>
 
       {/* 2. Horizontal Category Pills */}
       <PrompteoCategoryPills

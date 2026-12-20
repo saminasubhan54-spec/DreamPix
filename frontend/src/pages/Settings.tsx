@@ -12,6 +12,8 @@ import {
   closeOutline, checkmarkCircle
 } from 'ionicons/icons';
 import { appStorage } from '../utils/storage';
+import { deleteAccountApi } from '../api/auth';
+import { useAuth } from '../context/AuthContext';
 import { useTranslation, LANGUAGES, Language } from '../i18n/context';
 import { ChatGptIcon, GeminiIcon, ClaudeIcon, GrokIcon } from '../components/PrompteoPromptDetail';
 import Footer from '../components/Footer';
@@ -64,6 +66,7 @@ export const AI_TOOLS: AiToolOption[] = [
 const Settings: React.FC = () => {
   const navigate = useNavigate();
   const { t, language, setLanguage } = useTranslation();
+  const { logout } = useAuth();
   
   const [selectedTool, setSelectedTool] = useState<string>(() => {
     try {
@@ -126,12 +129,17 @@ const Settings: React.FC = () => {
   const handleDeleteAccount = async () => {
     setDeleteLoading(true);
     try {
+      const response = await deleteAccountApi();
+      if (!response.success) {
+        throw new Error(response.message || 'Unable to delete your account');
+      }
+      logout();
       await appStorage.clearAll();
-      setDeleteLoading(false);
       navigate('/home');
-    } catch {
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Unable to delete your account');
+    } finally {
       setDeleteLoading(false);
-      navigate('/home');
     }
   };
 

@@ -1,9 +1,25 @@
 import { ApiResponse } from '../types';
+import { Capacitor } from '@capacitor/core';
 
 export const getApiBaseUrl = (): string => {
   const envUrl = (import.meta as any).env?.VITE_API_URL;
   if (envUrl && typeof envUrl === 'string' && envUrl.trim() !== '') {
-    return envUrl.trim().replace(/\/+$/, '');
+    const apiUrl = envUrl.trim().replace(/\/+$/, '');
+    if (Capacitor.isNativePlatform()) {
+      let parsedUrl: URL;
+      try {
+        parsedUrl = new URL(apiUrl);
+      } catch {
+        throw new Error('VITE_API_URL must be an absolute HTTPS URL in the mobile app.');
+      }
+      if (parsedUrl.protocol !== 'https:') {
+        throw new Error('VITE_API_URL must use HTTPS in the mobile app.');
+      }
+    }
+    return apiUrl;
+  }
+  if (Capacitor.isNativePlatform()) {
+    throw new Error('VITE_API_URL must be set to your deployed HTTPS API before building the mobile app.');
   }
   return '/api/v1';
 };
@@ -18,8 +34,8 @@ export const buildApiUrl = (endpoint: string): string => {
 
 export const getAuthToken = (): string | null => {
   try {
-    const token = localStorage.getItem('prompteo_auth_token') || localStorage.getItem('promptdeck_auth_token');
-    return token ? token.replace(/^"|"$/g, '').trim() : null;
+    const token = sessionStorage.getItem('prompteo_auth_token');
+    return token ? token.trim() : null;
   } catch {
     return null;
   }

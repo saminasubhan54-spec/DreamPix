@@ -36,9 +36,6 @@ export const promptsApi = {
   },
 
   async getUserPrompts(status?: string, page = 1, perPage = 20): Promise<SearchResult> {
-    if (shouldUseStaticData()) {
-      return staticStore.getUserPromptsLocal(status, page, perPage);
-    }
     const searchParams = new URLSearchParams();
     if (status && status !== 'all') searchParams.set('status', status);
     if (page) searchParams.set('page', String(page));
@@ -47,14 +44,13 @@ export const promptsApi = {
     const response = await apiClient.get<SearchResult>(
       `/user/prompts?${searchParams.toString()}`
     );
+    if (!response.success || !response.data) {
+      throw new Error(response.message || 'Failed to load your prompts');
+    }
     return response.data;
   },
 
   async deleteUserPrompt(id: number): Promise<void> {
-    if (shouldUseStaticData()) {
-      staticStore.deleteUserPromptLocal(id);
-      return;
-    }
     const response = await apiClient.delete(`/user/prompts/${id}`);
     if (!response.success) {
       throw new Error(response.message || 'Failed to delete prompt');
@@ -75,9 +71,6 @@ export const promptsApi = {
       image_url?: string;
     }
   ): Promise<Prompt> {
-    if (shouldUseStaticData()) {
-      return staticStore.updateUserPromptLocal(id, data);
-    }
     const response = await apiClient.put<Prompt>(`/user/prompts/${id}`, data);
     if (!response.success) {
       throw new Error(response.message || 'Failed to update prompt');

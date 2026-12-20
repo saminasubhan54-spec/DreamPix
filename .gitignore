@@ -9,6 +9,7 @@ backend/.env
 /backend/vendor/
 /backend/storage/logs/
 /backend/storage/cache/
+/backend/storage/ai-video/
 /backend/public/uploads/
 
 # Frontend

@@ -107,4 +107,73 @@ class UserRepository
     {
         return $this->db->delete('users', 'id = ?', [$id]) > 0;
     }
+
+    public function deleteAccount(int $id): bool
+    {
+        $pdo = DatabaseService::getConnection();
+        $pdo->beginTransaction();
+        $uploadUrls = [];
+
+        try {
+            $ownedResults = 'SELECT id FROM prompt_results WHERE user_id = ? OR prompt_id IN (SELECT id FROM prompts WHERE user_id = ?)';
+            $uploadUrls = array_column(
+                $this->db->fetchAll(
+                    "SELECT image_url FROM prompts WHERE user_id = ?
+                     UNION ALL
+                     SELECT image_url FROM prompt_results WHERE user_id = ?
+                        OR prompt_id IN (SELECT id FROM prompts WHERE user_id = ?)",
+                    [$id, $id, $id]
+                ),
+                'image_url'
+            );
+            $statements = [
+                ['DELETE FROM prompt_favourites WHERE user_id = ?', [$id]],
+                ["DELETE FROM result_votes WHERE user_id = ? OR result_id IN ({$ownedResults})", [$id, $id, $id]],
+                ["DELETE FROM result_reports WHERE user_id = ? OR result_id IN ({$ownedResults})", [$id, $id, $id]],
+                ["DELETE FROM prompt_results WHERE user_id = ? OR prompt_id IN (SELECT id FROM prompts WHERE user_id = ?)", [$id, $id]],
+                ['DELETE FROM prompts WHERE user_id = ?', [$id]],
+                ['DELETE FROM users WHERE id = ?', [$id]],
+            ];
+
+            foreach ($statements as [$sql, $params]) {
+                $statement = $pdo->prepare($sql);
+                $statement->execute($params);
+            }
+
+            if ($statement->rowCount() === 0) {
+                throw new \RuntimeException('Account not found');
+            }
+
+            $pdo->commit();
+            $this->removeOwnedUploads($uploadUrls);
+            return true;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    private function removeOwnedUploads(array $urls): void
+    {
+        $uploadsRoot = realpath(dirname(__DIR__, 2) . '/public/uploads');
+        if ($uploadsRoot === false) return;
+
+        foreach ($urls as $url) {
+            $path = parse_url((string) $url, PHP_URL_PATH);
+            if (!is_string($path) || !preg_match('#^/uploads/(prompts|results)/([^/]+)$#D', $path, $matches)) {
+                continue;
+            }
+
+            $filePath = realpath($uploadsRoot . DIRECTORY_SEPARATOR . $matches[1] . DIRECTORY_SEPARATOR . $matches[2]);
+            if ($filePath === false || !str_starts_with($filePath, $uploadsRoot . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
+                continue;
+            }
+
+            if (!unlink($filePath)) {
+                error_log('Unable to remove uploaded media during account deletion: ' . basename($filePath));
+            }
+        }
+    }
 }

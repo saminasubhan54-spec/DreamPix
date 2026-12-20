@@ -41,7 +41,7 @@ class UserApiController
             $code = $e->getCode() && $e->getCode() >= 400 && $e->getCode() <= 599 ? (int)$e->getCode() : 404;
             return $this->response->error($e->getMessage(), $code);
         } catch (\Throwable $e) {
-            return $this->response->error($e->getMessage(), 500);
+            return $this->response->error('Unable to load your profile right now.', 500);
         }
     }
 
@@ -65,7 +65,21 @@ class UserApiController
             $code = $e->getCode() && $e->getCode() >= 400 && $e->getCode() <= 599 ? (int)$e->getCode() : 500;
             return $this->response->error($e->getMessage(), $code);
         } catch (\Throwable $e) {
-            return $this->response->error($e->getMessage(), 500);
+            return $this->response->error('Unable to update your profile right now.', 500);
+        }
+    }
+
+    public function deleteAccount(ServerRequestInterface $request): ResponseInterface
+    {
+        try {
+            $userId = (int) $request->getAttribute('user_id');
+            $this->userService->deleteAccount($userId);
+            return $this->response->success(null, 'Account deleted successfully');
+        } catch (AppException $e) {
+            $code = $e->getCode() && $e->getCode() >= 400 && $e->getCode() <= 599 ? (int)$e->getCode() : 404;
+            return $this->response->error($e->getMessage(), $code);
+        } catch (\Throwable $e) {
+            return $this->response->error('Unable to delete account. Please try again later.', 500);
         }
     }
 

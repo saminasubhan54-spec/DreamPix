@@ -4,3 +4,7 @@ export { promptsApi, promptApi } from './prompts';
 export { submissionsApi } from './submissions';
 export { resultsApi } from './results';
 export { imageToPromptApi } from './imageToPrompt';
+export { pollinationsImagesApi } from './pollinationsImages';
+export type { AiImageSize } from './pollinationsImages';
+export { aiVideoApi } from './aiVideo';
+export type { AiVideoModel, AiVideoGenerateResponse, AiVideoStatusResponse } from './aiVideo';

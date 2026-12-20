@@ -44,6 +44,7 @@ const Home: React.FC = () => {
           onPromptClick={handlePromptClick}
           onFavoritesClick={() => navigate('/favourites')}
           onProfileClick={() => navigate('/profile')}
+          onStudioClick={() => navigate('/studio')}
           onSearchSubmit={handleSearchSubmit}
           savedPromptIds={favourites}
           onToggleSave={toggleFavourite}

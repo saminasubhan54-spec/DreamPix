@@ -41,18 +41,18 @@ const Register: React.FC = () => {
     setLocalError(null);
     clearError();
 
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    if (!name.trim() || !email.trim() || !password) {
       setLocalError(t('auth.fillAllFields'));
       return;
     }
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       setLocalError(t('auth.passwordTooShort'));
       return;
     }
 
     setSubmitting(true);
-    const success = await register(name.trim(), email.trim(), password.trim(), bio.trim() || undefined);
+    const success = await register(name.trim(), email.trim(), password, bio.trim() || undefined);
     setSubmitting(false);
 
     if (success) {

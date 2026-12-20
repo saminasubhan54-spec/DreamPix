@@ -16,7 +16,11 @@ class UserService
     public function __construct(UserRepository $userRepo)
     {
         $this->userRepo = $userRepo;
-        $this->secretKey = $_ENV['APP_SECRET'] ?? $_ENV['APP_KEY'] ?? 'prompteo-secret-key-2026';
+        $secretKey = $_ENV['JWT_SECRET'] ?? '';
+        if (strlen($secretKey) < 32 || $secretKey === 'CHANGE_THIS_SECRET') {
+            throw new \RuntimeException('JWT_SECRET must be configured with a random value of at least 32 characters');
+        }
+        $this->secretKey = $secretKey;
     }
 
     public function register(string $name, string $email, string $password, ?string $bio = null): array
@@ -30,8 +34,8 @@ class UserService
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new ValidationException('A valid email address is required');
         }
-        if (empty($password) || strlen($password) < 6) {
-            throw new ValidationException('Password must be at least 6 characters long');
+        if ($password === '' || strlen($password) < 8) {
+            throw new ValidationException('Password must be at least 8 characters long');
         }
 
         $existing = $this->userRepo->findByEmail($email);
@@ -123,10 +127,21 @@ class UserService
         return $this->formatUser($updatedUser);
     }
 
+    public function deleteAccount(int $userId): void
+    {
+        if (!$this->userRepo->deleteAccount($userId)) {
+            throw new AppException('User not found', 404);
+        }
+    }
+
     public function generateToken(int $userId): string
     {
         $time = time();
-        $payload = $userId . ':' . $time;
+        $expiration = (int) ($_ENV['JWT_EXPIRATION'] ?? 86400);
+        if ($expiration < 60 || $expiration > 604800) {
+            throw new \RuntimeException('JWT_EXPIRATION must be between 60 and 604800 seconds');
+        }
+        $payload = $userId . ':' . $time . ':' . ($time + $expiration);
         $hash = hash_hmac('sha256', $payload, $this->secretKey);
         return base64_encode($payload . ':' . $hash);
     }
@@ -138,15 +153,24 @@ class UserService
             if (!$decoded) return null;
 
             $parts = explode(':', $decoded);
-            if (count($parts) !== 3) return null;
+            if (count($parts) !== 4) return null;
 
-            [$userIdStr, $timeStr, $hash] = $parts;
+            [$userIdStr, $timeStr, $expirationStr, $hash] = $parts;
             $userId = (int) $userIdStr;
-            $payload = $userIdStr . ':' . $timeStr;
+            $issuedAt = (int) $timeStr;
+            $expiration = (int) $expirationStr;
+            if ($userId <= 0 || $issuedAt > time() || $expiration <= time() || $expiration <= $issuedAt) {
+                return null;
+            }
+            $payload = $userIdStr . ':' . $timeStr . ':' . $expirationStr;
 
             $expectedHash = hash_hmac('sha256', $payload, $this->secretKey);
-            $legacyHash = hash_hmac('sha256', $payload, 'promptdeck-secret-key-2026');
-            if (!hash_equals($expectedHash, $hash) && !hash_equals($legacyHash, $hash)) {
+            if (!hash_equals($expectedHash, $hash)) {
+                return null;
+            }
+
+            $user = $this->userRepo->findById($userId);
+            if ($user === null || ($user['status'] ?? 'active') !== 'active') {
                 return null;
             }
 
