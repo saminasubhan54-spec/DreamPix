@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { appStorage } from '../utils/storage';
-import { promptApi } from '../api/prompts';
 
 export function useFavourites() {
   const [favourites, setFavourites] = useState<number[]>(() =>
@@ -13,11 +12,9 @@ export function useFavourites() {
       if (isFav) {
         setFavourites((prev) => prev.filter((f) => f !== id));
         await appStorage.removeFavourite(id);
-        promptApi.unfavourite(id).catch(() => {});
       } else {
         setFavourites((prev) => [...prev, id]);
         await appStorage.addFavourite(id);
-        promptApi.favourite(id).catch(() => {});
       }
       return !isFav;
     },
@@ -33,7 +30,6 @@ export function useFavourites() {
     async (id: number) => {
       setFavourites((prev) => prev.filter((f) => f !== id));
       await appStorage.removeFavourite(id);
-      promptApi.unfavourite(id).catch(() => {});
     },
     []
   );
@@ -45,7 +41,6 @@ export function useFavourites() {
       setFavourites((prev) => prev.filter((f) => !idsSet.has(f)));
       for (const id of ids) {
         await appStorage.removeFavourite(id);
-        promptApi.unfavourite(id).catch(() => {});
       }
     },
     []

@@ -17,7 +17,7 @@ export const hi = {
     "result": "परिणाम",
     "results": "परिणाम",
     "trending": "ट्रेंडिंग",
-    "version": "v1.0.0",
+    "version": "v1.2.1",
     "search": "खोजें",
     "or": "या",
     "ok": "ठीक है",
@@ -96,7 +96,7 @@ export const hi = {
     "deleteAccount": "खाता हटाएं",
     "deleteAlertTitle": "खाता हटाएं",
     "deleteAlertMessage": "यह क्रिया पूर्ववत नहीं की जा सकती। क्या आप वाकई अपना खाता हटाना चाहते हैं?",
-    "version": "DreamPix v1.0.0",
+    "version": "DreamPix v1.2.1",
     "guestUser": "अतिथि उपयोगकर्ता",
     "bioDefault": "एआई प्रॉम्प्ट उत्साही",
     "guestSubtitle": "अपने प्रॉम्प्ट्स को सहेजने और प्रबंधित करने के लिए लॉगिन करें",
@@ -279,7 +279,7 @@ export const hi = {
     "feature5": "ट्रेंडड्रॉप: रीयल-टाइम में नवीनतम ट्रेंडिंग प्रॉम्प्ट खोजें",
     "feature6": "AI टूल, श्रेणी और लोकप्रियता के अनुसार फ़िल्टर करें",
     "versionTitle": "संस्करण",
-    "version": "v1.0.0"
+    "version": "v1.2.1"
   },
   "privacy": {
     "title": "गोपनीयता नीति",

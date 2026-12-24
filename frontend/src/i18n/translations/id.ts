@@ -17,7 +17,7 @@ export const id = {
     "result": "hasil",
     "results": "hasil",
     "trending": "Trending",
-    "version": "v1.0.0",
+    "version": "v1.2.1",
     "search": "Cari",
     "or": "ATAU",
     "ok": "OKE",
@@ -95,7 +95,7 @@ export const id = {
     "deleteAccount": "Hapus Akun",
     "deleteAlertTitle": "Hapus Akun",
     "deleteAlertMessage": "Tindakan ini tidak dapat dibatalkan. Apakah Anda yakin ingin menghapus akun Anda?",
-    "version": "DreamPix v1.0.0",
+    "version": "DreamPix v1.2.1",
     "aboutPromptDeck": "Tentang DreamPix",
     "guestUser": "Pengguna Tamu",
     "bioDefault": "Penggemar Prompt AI",
@@ -279,7 +279,7 @@ export const id = {
     "feature5": "TrendDrop: temukan prompt trending terbaru secara real-time",
     "feature6": "Filter berdasarkan alat AI, kategori, dan popularitas",
     "versionTitle": "Versi",
-    "version": "v1.0.0"
+    "version": "v1.2.1"
   },
   "privacy": {
     "title": "Kebijakan Privasi",

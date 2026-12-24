@@ -17,7 +17,7 @@ export const bn = {
     "result": "ফলাফল",
     "results": "ফলাফল",
     "trending": "ট্রেন্ডিং",
-    "version": "v1.0.0",
+    "version": "v1.2.1",
     "search": "অনুসন্ধান",
     "or": "অথবা",
     "ok": "ঠিক আছে",
@@ -96,7 +96,7 @@ export const bn = {
     "deleteAccount": "অ্যাকাউন্ট মুছুন",
     "deleteAlertTitle": "অ্যাকাউন্ট মুছুন",
     "deleteAlertMessage": "এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না। আপনি কি সত্যিই আপনার অ্যাকাউন্ট মুছে ফেলতে চান?",
-    "version": "DreamPix v1.0.0",
+    "version": "DreamPix v1.2.1",
     "guestUser": "অতিথি ব্যবহারকারী",
     "bioDefault": "এআই প্রম্পট উৎসাহী",
     "guestSubtitle": "আপনার প্রম্পট সংরক্ষণ ও পরিচালনা করতে লগ ইন করুন",
@@ -279,7 +279,7 @@ export const bn = {
     "feature5": "ট্রেন্ডড্রপ: রিয়েল-টাইমে সর্বশেষ ট্রেন্ডিং প্রম্পট আবিষ্কার করুন",
     "feature6": "AI টুল, ক্যাটাগরি এবং জনপ্রিয়তা অনুযায়ী ফিল্টার করুন",
     "versionTitle": "সংস্করণ",
-    "version": "v1.0.0"
+    "version": "v1.2.1"
   },
   "privacy": {
     "title": "গোপনীয়তা নীতি",

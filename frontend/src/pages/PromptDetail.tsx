@@ -183,7 +183,6 @@ const PromptDetail: React.FC = () => {
       setToastMessage(t('promptDetail.copiedToClipboard'));
       setShowToast(true);
       setTimeout(() => setCopied(false), 2000);
-      promptsApi.copy(prompt.id).catch(() => {});
       setPrompt((prev) => (prev ? { ...prev, copy_count: (prev.copy_count || 0) + 1 } : null));
     }
   }, [prompt, copyToClipboard, t]);

@@ -25,7 +25,6 @@ import {
   imagesOutline,
 } from 'ionicons/icons';
 import { resultsApi } from '../api';
-import { promptApi } from '../api/prompts';
 import { PromptResult } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { compressImage } from '../utils/imageHelper';
@@ -436,7 +435,6 @@ export const PrompteoPromptDetail: React.FC<PrompteoPromptDetailProps> = ({
           setTimeout(() => setCopiedPrompt(false), 2500);
 
           // Authentically record copy in backend & update local counters
-          promptApi.copy(prompt.id).catch(() => {});
           setCopyCount((prev) => prev + 1);
           onPromptCopied?.(prompt.id);
         }

@@ -101,13 +101,12 @@ jobs:
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
         run: |
-          if [ -n "$VITE_API_URL" ]; then
-            echo "static=false" >> "$GITHUB_OUTPUT"
-            echo "Release will call the production API: $VITE_API_URL"
-          else
-            echo "static=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::VITE_API_URL secret is not set - releasing in offline static-prompt mode (same as the debug APK)."
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::VITE_API_URL is required for a production Android release. Configure it as a GitHub Actions secret."
+            exit 1
           fi
+          echo "static=false" >> "$GITHUB_OUTPUT"
+          echo "Production API URL is configured."
 
       - name: Validate release settings and public API
         if: ${{ steps.mode.outputs.static == 'false' }}

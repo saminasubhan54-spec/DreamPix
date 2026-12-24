@@ -80,6 +80,11 @@ const PrivacyPolicy: React.FC = () => {
           <div className="privacy-section">
             <h3 className="privacy-section-title">{t('privacy.section8Title')}</h3>
             <p className="privacy-text">{t('privacy.section8Text')}</p>
+            <p className="privacy-text" style={{ marginTop: 12 }}>
+              <a href="mailto:technologiesapexora@gmail.com">technologiesapexora@gmail.com</a>
+              {' · '}
+              <a href="/delete-account">Delete your DreamPix account</a>
+            </p>
           </div>
 
           <Footer />

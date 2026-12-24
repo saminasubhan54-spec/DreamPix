@@ -9,6 +9,7 @@ import {
   IonTabBar,
   IonTabButton,
   IonToast,
+  IonSpinner,
   setupIonicReact
 } from '@ionic/react';
 
@@ -52,6 +53,7 @@ import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import MediaStudio from './pages/MediaStudio';
+import DeleteAccount from './pages/DeleteAccount';
 
 setupIonicReact({
   animated: false,
@@ -68,7 +70,7 @@ const TabLayout: React.FC = () => {
   const location = useLocation();
   const pathname = location.pathname;
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [showAuthToast, setShowAuthToast] = useState(false);
 
   const triggerAuthToast = useCallback(() => {
@@ -85,6 +87,20 @@ const TabLayout: React.FC = () => {
     }
   }, [location.state, triggerAuthToast]);
 
+  const publicPaths = ['/login', '/register', '/privacy', '/terms', '/delete-account'];
+  const isPublicPath = publicPaths.includes(pathname);
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0B0F19' }}>
+        <IonSpinner name="crescent" color="primary" />
+      </div>
+    );
+  }
+
+  if (!user && !isPublicPath) return <Navigate to="/login" replace />;
+  if (user && (pathname === '/login' || pathname === '/register')) return <Navigate to="/home" replace />;
+
   const handleTabClick = (path: string, requiresAuth: boolean) => {
     if (requiresAuth && !user) {
       triggerAuthToast();
@@ -99,7 +115,7 @@ const TabLayout: React.FC = () => {
       <div className="ion-tabs-outlet-container" id="main-tabs-outlet">
         <Outlet />
       </div>
-      <IonTabBar slot="bottom" className="custom-tab-bar">
+      {!isPublicPath && <IonTabBar slot="bottom" className="custom-tab-bar">
         <IonTabButton tab="home" selected={pathname === '/home' || pathname === '/'} onClick={() => navigate('/home')}>
           <IonIcon icon={home} />
           <IonLabel>{t('nav.home')}</IonLabel>
@@ -120,7 +136,7 @@ const TabLayout: React.FC = () => {
           <IonIcon icon={person} />
           <IonLabel>{t('nav.profile')}</IonLabel>
         </IonTabButton>
-      </IonTabBar>
+      </IonTabBar>}
 
       <IonToast
         isOpen={showAuthToast}
@@ -152,6 +168,7 @@ const router = createBrowserRouter([
       { path: 'about', element: <About /> },
       { path: 'privacy', element: <PrivacyPolicy /> },
       { path: 'terms', element: <TermsOfService /> },
+      { path: 'delete-account', element: <DeleteAccount /> },
       { path: 'login', element: <Login /> },
       { path: 'register', element: <Register /> },
       { path: 'favourites', element: <Favourites /> },

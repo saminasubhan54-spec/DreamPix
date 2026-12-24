@@ -17,7 +17,7 @@ export const ar = {
     "result": "نتيجة",
     "results": "نتائج",
     "trending": "رائج",
-    "version": "الإصدار 1.0.0",
+    "version": "الإصدار 1.2.1",
     "search": "بحث",
     "or": "أو",
     "ok": "حسناً",
@@ -96,7 +96,7 @@ export const ar = {
     "deleteAccount": "حذف الحساب",
     "deleteAlertTitle": "حذف الحساب",
     "deleteAlertMessage": "لا يمكن التراجع عن هذا الإجراء. هل أنت متأكد أنك تريد حذف حسابك؟",
-    "version": "DreamPix الإصدار 1.0.0",
+    "version": "DreamPix الإصدار 1.2.1",
     "guestUser": "مستخدم ضيف",
     "bioDefault": "متحمس للذكاء الاصطناعي",
     "guestSubtitle": "سجل الدخول لحفظ وإدارة برومبتاتك",
@@ -279,7 +279,7 @@ export const ar = {
     "feature5": "تيك دروب: اكتشف أحدث البرومبتات الرائجة في الوقت الفعلي",
     "feature6": "تصفية حسب أداة الذكاء الاصطناعي والفئة والشعبية",
     "versionTitle": "الإصدار",
-    "version": "v1.0.0"
+    "version": "v1.2.1"
   },
   "privacy": {
     "title": "سياسة الخصوصية",

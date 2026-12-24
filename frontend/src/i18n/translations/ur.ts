@@ -17,7 +17,7 @@ export const ur = {
     "result": "نتیجہ",
     "results": "نتائج",
     "trending": "ٹرینڈنگ",
-    "version": "ورژن 1.0.0",
+    "version": "ورژن 1.2.1",
     "search": "تلاش کریں",
     "or": "یا",
     "ok": "ٹھیک ہے",
@@ -96,7 +96,7 @@ export const ur = {
     "deleteAccount": "اکاؤنٹ حذف کریں",
     "deleteAlertTitle": "اکاؤنٹ حذف کریں",
     "deleteAlertMessage": "یہ عمل واپس نہیں کیا جا سکتا۔ کیا آپ واقعی اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟",
-    "version": "DreamPix ورژن 1.0.0",
+    "version": "DreamPix ورژن 1.2.1",
     "guestUser": "مہمان صارف",
     "bioDefault": "AI پرامپٹ کا شوقین",
     "guestSubtitle": "اپنے پرامپٹس کو محفوظ اور منظم کرنے کے لیے لاگ ان کریں",
@@ -279,7 +279,7 @@ export const ur = {
     "feature5": "ٹرینڈ ڈراپ: ریئل ٹائم میں تازہ ترین ٹرینڈنگ پرامپٹس دریافت کریں",
     "feature6": "AI ٹول، زمرہ، اور مقبولیت کے مطابق فلٹر کریں",
     "versionTitle": "ورژن",
-    "version": "v1.0.0"
+    "version": "v1.2.1"
   },
   "privacy": {
     "title": "رازداری کی پالیسی",
